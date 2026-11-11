@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.env
+.venv/
+env/
+venv/
+*.exe
+*.db
+*.sqlite
+*.db-journal
+data/psxpert.db
+data/raw/
+reset_*.ps1
+reset_*.bat
+scratch/
+
+# Generated predictive data panels & scratch training telemetry
+catboost_info/
+data/predictive/*.parquet
+data/predictive/daily_targets_kse100_sample.csv
+reports/ml/*.parquet
+
+# Legacy v1 local model cache (superseded by artifacts/)
+models/
