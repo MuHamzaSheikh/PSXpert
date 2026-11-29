@@ -48,6 +48,7 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
         {/* Pill Tabs: Most Active / Gainers / Losers */}
         <div className="flex items-center gap-1 bg-[#E7E0D5]/50 dark:bg-[#252A2C] p-1 rounded-full border border-[#DDD5C9]/60 self-start">
           <button
+            type="button"
             onClick={() => setActiveTab('active')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'active'
@@ -59,6 +60,7 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
             <span>Most Active</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('gainers')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'gainers'
@@ -70,6 +72,7 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
             <span>Gainers</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('losers')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'losers'
@@ -86,6 +89,7 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
         <div className="flex items-center gap-1.5 self-start sm:self-auto">
           {(['kse100', 'all', 'islamic'] as FilterType[]).map(f => (
             <button
+              type="button"
               key={f}
               onClick={() => setFilter(f)}
               className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${

@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
-import { DemoBadge } from '@/components/common/DemoBadge';
-import { PortfolioHolding, PortfolioSummary, PortfolioTrade } from '@/types';
+import { Badge } from '@/components/common/Badge';
+import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
+import { PageHeader } from '@/components/common/PageHeader';
+import { StatCard } from '@/components/common/StatCard';
+import { api } from '@/api/client';
+import { useAuth } from '@/context/AuthContext';
 import {
   Briefcase,
   TrendingUp,
@@ -15,434 +21,730 @@ import {
   ArrowDownRight,
   X,
   CheckCircle,
+  Coins,
+  ShieldCheck,
+  RefreshCw,
+  Clock,
+  Calendar,
+  FileText,
+  AlertCircle,
+  Layers,
+  ArrowRight,
 } from 'lucide-react';
 
-const INITIAL_HOLDINGS: PortfolioHolding[] = [
-  {
-    id: 'hold_1',
-    symbol: 'MEBL',
-    company_name: 'Meezan Bank Ltd',
-    sector: 'Commercial Banks',
-    shares: 2500,
-    avg_buy_price: 215.40,
-    current_price: 248.50,
-    total_cost: 538500,
-    current_value: 621250,
-    unrealized_pnl: 82750,
-    unrealized_pnl_pct: 15.37,
-    portfolio_weight_pct: 38.5,
-  },
-  {
-    id: 'hold_2',
-    symbol: 'OGDC',
-    company_name: 'Oil & Gas Development Co',
-    sector: 'Oil & Gas Exploration Companies',
-    shares: 1800,
-    avg_buy_price: 202.10,
-    current_price: 212.72,
-    total_cost: 363780,
-    current_value: 382896,
-    unrealized_pnl: 19116,
-    unrealized_pnl_pct: 5.25,
-    portfolio_weight_pct: 23.7,
-  },
-  {
-    id: 'hold_3',
-    symbol: 'SYS',
-    company_name: 'Systems Ltd',
-    sector: 'Technology & Communication',
-    shares: 800,
-    avg_buy_price: 395.00,
-    current_price: 411.58,
-    total_cost: 316000,
-    current_value: 329264,
-    unrealized_pnl: 13264,
-    unrealized_pnl_pct: 4.20,
-    portfolio_weight_pct: 20.4,
-  },
-  {
-    id: 'hold_4',
-    symbol: 'HUBC',
-    company_name: 'Hub Power Company Ltd',
-    sector: 'Power Generation & Distribution',
-    shares: 1400,
-    avg_buy_price: 209.50,
-    current_price: 206.05,
-    total_cost: 293300,
-    current_value: 288470,
-    unrealized_pnl: -4830,
-    unrealized_pnl_pct: -1.65,
-    portfolio_weight_pct: 17.4,
-  },
-];
+interface HoldingItem {
+  id: string;
+  symbol: string;
+  company_name: string;
+  sector: string;
+  shares: number;
+  avg_buy_price: number;
+  current_price: number;
+  total_cost: number;
+  current_value: number;
+  unrealized_pnl: number;
+  unrealized_pnl_pct: number;
+  portfolio_weight_pct: number;
+  last_price_date?: string;
+}
+
+interface TransactionItem {
+  id: string;
+  symbol: string;
+  company_name: string;
+  transaction_type: 'BUY' | 'SELL';
+  shares: number;
+  price_pkr: number;
+  total_amount: number;
+  transaction_cost: number;
+  transaction_date: string;
+  notes?: string;
+  created_at: string;
+}
 
 export const PortfolioPage: React.FC = () => {
-  const [holdings, setHoldings] = useState<PortfolioHolding[]>(() => {
-    try {
-      const saved = localStorage.getItem('psxpert_portfolio_holdings');
-      return saved ? JSON.parse(saved) : INITIAL_HOLDINGS;
-    } catch {
-      return INITIAL_HOLDINGS;
-    }
-  });
+  const { user, token } = useAuth();
+  const navigate = useNavigate();
 
+  // Portfolio state loaded directly from authenticated backend
+  const [summary, setSummary] = useState<any>(null);
+  const [holdings, setHoldings] = useState<HoldingItem[]>([]);
+  const [transactions, setTransactions] = useState<TransactionItem[]>([]);
+  const [analytics, setAnalytics] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'HOLDINGS' | 'TRANSACTIONS' | 'ANALYTICS'>('HOLDINGS');
+
+  // Trade Modal State
   const [isTradeModalOpen, setIsTradeModalOpen] = useState(false);
-  const [tradeSymbol, setTradeSymbol] = useState('MEBL');
+  const [tradeSymbol, setTradeSymbol] = useState('');
   const [tradeType, setTradeType] = useState<'BUY' | 'SELL'>('BUY');
-  const [tradeShares, setTradeShares] = useState(100);
-  const [tradePrice, setTradePrice] = useState(248.50);
+  const [tradeShares, setTradeShares] = useState<number>(100);
+  const [tradePrice, setTradePrice] = useState<number>(200);
+  const [tradeCost, setTradeCost] = useState<number>(25);
+  const [tradeDate, setTradeDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [tradeNotes, setTradeNotes] = useState<string>('');
+  const [tradeError, setTradeError] = useState<string | null>(null);
+  const [tradeSubmitting, setTradeSubmitting] = useState(false);
 
-  // Sync to LocalStorage
-  useEffect(() => {
-    localStorage.setItem('psxpert_portfolio_holdings', JSON.stringify(holdings));
-  }, [holdings]);
+  // Load portfolio data from secure backend
+  const fetchPortfolioData = async () => {
+    if (!token) return;
+    try {
+      setIsRefreshing(true);
+      const [sumRes, txRes] = await Promise.all([
+        api.getPortfolioSummary(token),
+        api.getPortfolioTransactions(token),
+      ]);
 
-  // Aggregate portfolio totals
-  const totalValue = holdings.reduce((sum, h) => sum + h.current_value, 0);
-  const totalCost = holdings.reduce((sum, h) => sum + h.total_cost, 0);
-  const totalUnrealizedPnl = totalValue - totalCost;
-  const totalUnrealizedPnlPct = totalCost > 0 ? (totalUnrealizedPnl / totalCost) * 100 : 0;
-  const cashBalance = 350000; // Simulated cash balance
-
-  const handleAddTrade = (e: React.FormEvent) => {
-    e.preventDefault();
-    const sym = tradeSymbol.toUpperCase();
-    const existingIndex = holdings.findIndex(h => h.symbol === sym);
-
-    if (tradeType === 'BUY') {
-      if (existingIndex >= 0) {
-        const existing = holdings[existingIndex];
-        const newShares = existing.shares + Number(tradeShares);
-        const newTotalCost = existing.total_cost + (Number(tradeShares) * Number(tradePrice));
-        const newAvgPrice = newTotalCost / newShares;
-        const newCurrentValue = newShares * existing.current_price;
-
-        const updated = [...holdings];
-        updated[existingIndex] = {
-          ...existing,
-          shares: newShares,
-          avg_buy_price: Math.round(newAvgPrice * 100) / 100,
-          total_cost: Math.round(newTotalCost),
-          current_value: Math.round(newCurrentValue),
-          unrealized_pnl: Math.round(newCurrentValue - newTotalCost),
-          unrealized_pnl_pct: Math.round(((newCurrentValue - newTotalCost) / newTotalCost) * 10000) / 100,
-        };
-        setHoldings(updated);
-      } else {
-        const newHolding: PortfolioHolding = {
-          id: `hold_${Date.now()}`,
-          symbol: sym,
-          company_name: `${sym} Pakistan Listed`,
-          sector: 'Equities',
-          shares: Number(tradeShares),
-          avg_buy_price: Number(tradePrice),
-          current_price: Number(tradePrice),
-          total_cost: Number(tradeShares) * Number(tradePrice),
-          current_value: Number(tradeShares) * Number(tradePrice),
-          unrealized_pnl: 0,
-          unrealized_pnl_pct: 0,
-          portfolio_weight_pct: 10,
-        };
-        setHoldings([...holdings, newHolding]);
+      if (sumRes.data) {
+        setSummary(sumRes.data.summary);
+        setHoldings(sumRes.data.holdings || []);
+        setAnalytics(sumRes.data.analytics || null);
       }
-    } else {
-      // Sell action
-      if (existingIndex >= 0) {
-        const existing = holdings[existingIndex];
-        const newShares = Math.max(0, existing.shares - Number(tradeShares));
-        if (newShares === 0) {
-          setHoldings(holdings.filter(h => h.symbol !== sym));
-        } else {
-          const updated = [...holdings];
-          const newCost = newShares * existing.avg_buy_price;
-          const newVal = newShares * existing.current_price;
-          updated[existingIndex] = {
-            ...existing,
-            shares: newShares,
-            total_cost: Math.round(newCost),
-            current_value: Math.round(newVal),
-            unrealized_pnl: Math.round(newVal - newCost),
-            unrealized_pnl_pct: Math.round(((newVal - newCost) / (newCost || 1)) * 10000) / 100,
-          };
-          setHoldings(updated);
-        }
+      if (txRes.data) {
+        setTransactions(txRes.data || []);
       }
+    } catch (err) {
+      console.error('Failed to load portfolio:', err);
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
     }
-    setIsTradeModalOpen(false);
   };
 
-  const removeHolding = (id: string) => {
-    setHoldings(holdings.filter(h => h.id !== id));
+  useEffect(() => {
+    fetchPortfolioData();
+  }, [token]);
+
+  // Submit genuine buy/sell trade
+  const handleAddTrade = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setTradeError(null);
+
+    const sym = tradeSymbol.trim().toUpperCase();
+    if (!sym || tradeShares <= 0 || tradePrice <= 0) {
+      setTradeError('Please enter a valid stock symbol, shares count, and execution price.');
+      return;
+    }
+
+    setTradeSubmitting(true);
+    try {
+      const res = await api.addPortfolioTransaction(token, {
+        symbol: sym,
+        transaction_type: tradeType,
+        shares: Number(tradeShares),
+        price_pkr: Number(tradePrice),
+        transaction_cost: Number(tradeCost || 0),
+        transaction_date: tradeDate,
+        notes: tradeNotes.trim() || undefined,
+      });
+
+      if (res.success) {
+        setIsTradeModalOpen(false);
+        setTradeSymbol('');
+        setTradeShares(100);
+        setTradeNotes('');
+        await fetchPortfolioData();
+      } else {
+        setTradeError(res.error || 'Failed to record transaction.');
+      }
+    } catch (err: any) {
+      setTradeError(err?.message || 'Transaction submission failed.');
+    } finally {
+      setTradeSubmitting(false);
+    }
   };
+
+  // Delete transaction with confirmation
+  const handleDeleteTransaction = async (txId: string) => {
+    if (!token) return;
+    if (!window.confirm('Are you sure you want to delete this transaction? Holdings will be recalculated.')) {
+      return;
+    }
+
+    try {
+      const res = await api.deletePortfolioTransaction(token, txId);
+      if (res.success) {
+        await fetchPortfolioData();
+      } else {
+        alert(res.error || 'Failed to delete transaction.');
+      }
+    } catch (err) {
+      console.error('Delete error:', err);
+    }
+  };
+
+  const totalCost = summary?.total_invested || 0;
+  const totalCurrentValue = summary?.current_value || 0;
+  const totalUnrealizedPnL = summary?.unrealized_pnl || 0;
+  const totalPnLPct = summary?.unrealized_pnl_pct || 0;
+  const realizedPnL = summary?.realized_pnl || 0;
+  const isPortfolioProfitable = totalUnrealizedPnL >= 0;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* 1. Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
-              Portfolio &amp; Risk Manager
-            </h1>
-            <DemoBadge label="Client LocalStore" />
+    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
+      {/* 1. Header with Account Identifier & Add Trade Action */}
+      <PageHeader
+        title="Personal Portfolio Management"
+        subtitle={`Auditable investment ledger for ${user?.email || 'Authenticated User'}. Account-isolated and dynamically valued against live PSX records.`}
+        breadcrumbs={[
+          { label: 'PSXpert', href: '/' },
+          { label: 'Portfolio' },
+        ]}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchPortfolioData}
+              disabled={isRefreshing}
+              className="gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setTradeError(null);
+                setIsTradeModalOpen(true);
+              }}
+              className="gap-1.5 shadow-sm"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              Record Transaction
+            </Button>
           </div>
-          <p className="text-xs sm:text-sm text-[#77736C] dark:text-[#9E988E] mt-1">
-            Track your PSX equity holdings, asset allocation, P&amp;L performance, and daily Value at Risk (VaR).
-          </p>
-        </div>
+        }
+      />
 
+      {/* 2. Portfolio Summary Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Current Portfolio Value"
+          value={`PKR ${totalCurrentValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle={`Cost Basis: PKR ${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          icon={<Briefcase className="w-5 h-5" />}
+          trend={isPortfolioProfitable ? 'up' : 'down'}
+        />
+
+        <StatCard
+          title="Unrealized P&L"
+          value={`${totalUnrealizedPnL >= 0 ? '+' : ''}PKR ${Math.abs(totalUnrealizedPnL).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle={`${totalPnLPct >= 0 ? '+' : ''}${totalPnLPct.toFixed(2)}% net capital gain`}
+          icon={isPortfolioProfitable ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+          trend={isPortfolioProfitable ? 'up' : 'down'}
+        />
+
+        <StatCard
+          title="Realized Net P&L"
+          value={`${realizedPnL >= 0 ? '+' : ''}PKR ${Math.abs(realizedPnL).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle={`From executed liquidations`}
+          icon={<Coins className="w-5 h-5" />}
+          trend={realizedPnL >= 0 ? 'up' : 'down'}
+        />
+
+        <StatCard
+          title="Active Positions"
+          value={`${summary?.total_stocks || 0} Stocks`}
+          subtitle={`${(summary?.total_shares || 0).toLocaleString()} Total Shares Owned`}
+          icon={<Layers className="w-5 h-5" />}
+        />
+      </div>
+
+      {/* 3. Navigation Tabs: Holdings vs Transactions vs Analytics */}
+      <div className="flex items-center gap-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-2">
         <button
-          onClick={() => setIsTradeModalOpen(true)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#2F7D68] to-[#236353] hover:from-[#236353] hover:to-[#1a4d40] shadow-md shadow-[#2F7D68]/20 transition-all self-start sm:self-auto"
+          type="button"
+          onClick={() => setActiveTab('HOLDINGS')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            activeTab === 'HOLDINGS'
+              ? 'bg-[#2F7D68] text-white shadow-sm'
+              : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+          }`}
         >
-          <Plus className="w-4 h-4" />
-          <span>Log New Trade</span>
+          Holdings ({holdings.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('TRANSACTIONS')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            activeTab === 'TRANSACTIONS'
+              ? 'bg-[#2F7D68] text-white shadow-sm'
+              : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+          }`}
+        >
+          Transaction History ({transactions.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('ANALYTICS')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            activeTab === 'ANALYTICS'
+              ? 'bg-[#2F7D68] text-white shadow-sm'
+              : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+          }`}
+        >
+          Portfolio Analytics
         </button>
       </div>
 
-      {/* 2. Portfolio Stats Cards Row in Frosted Glass */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 space-y-1">
-          <div className="text-[11px] font-semibold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider">Total Portfolio Value</div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-[#252A2B] dark:text-[#F4EFE6]">
-            PKR {(totalValue + cashBalance).toLocaleString()}
+      {/* 4. TAB CONTENT: HOLDINGS */}
+      {activeTab === 'HOLDINGS' && (
+        <Card className="overflow-hidden p-0 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20">
+          <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#DDD5C9]/50 dark:border-[#DDD5C9]/15 bg-white/40 dark:bg-[#141617]/40">
+            <div>
+              <h3 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6]">
+                Equities Holdings &amp; Current Market Valuation
+              </h3>
+              <p className="text-xs text-[#77736C] dark:text-[#9E988E]">
+                Weighted-average cost basis updated for brokerage expenses and real-time PSX closing prices.
+              </p>
+            </div>
           </div>
-          <div className="text-[11px] text-[#77736C] dark:text-[#9E988E]">
-            Equities: PKR {totalValue.toLocaleString()}
-          </div>
-        </Card>
 
-        <Card className="p-4 space-y-1">
-          <div className="text-[11px] font-semibold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider">Unrealized Gain / Loss</div>
-          <div className={`text-xl sm:text-2xl font-black font-mono ${totalUnrealizedPnl >= 0 ? 'text-[#287A50] dark:text-[#34A86E]' : 'text-[#C64C4C] dark:text-[#E05C5C]'}`}>
-            {totalUnrealizedPnl >= 0 ? '+' : ''}PKR {totalUnrealizedPnl.toLocaleString()}
-          </div>
-          <div className={`text-xs font-mono font-bold ${totalUnrealizedPnl >= 0 ? 'text-[#287A50] dark:text-[#34A86E]' : 'text-[#C64C4C] dark:text-[#E05C5C]'}`}>
-            {totalUnrealizedPnl >= 0 ? '+' : ''}{totalUnrealizedPnlPct.toFixed(2)}% Return
-          </div>
-        </Card>
-
-        <Card className="p-4 space-y-1">
-          <div className="text-[11px] font-semibold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider">Cash Available</div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-[#252A2B] dark:text-[#F4EFE6]">
-            PKR {cashBalance.toLocaleString()}
-          </div>
-          <div className="text-[11px] text-[#77736C] dark:text-[#9E988E]">Ready for deployment</div>
-        </Card>
-
-        <Card className="p-4 space-y-1">
-          <div className="text-[11px] font-semibold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider">Portfolio Beta &amp; VaR</div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-[#694E7A] dark:text-[#A888BF]">
-            0.88 β <span className="text-xs font-sans text-[#77736C] dark:text-[#9E988E] font-normal">(Defensive)</span>
-          </div>
-          <div className="text-[11px] font-mono text-[#77736C] dark:text-[#9E988E]">
-            1-Day 95% VaR: <strong>PKR 34,200 (2.1%)</strong>
-          </div>
-        </Card>
-      </div>
-
-      {/* 3. Holdings Table */}
-      <Card className="p-0 overflow-hidden shadow-card">
-        <div className="p-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-[#2F7D68]" />
-            <span className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">Equity Holdings ({holdings.length})</span>
-          </div>
-          <span className="text-xs font-mono text-[#77736C] dark:text-[#9E988E]">Real-Time PSX Valuation</span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#E7E0D5]/50 dark:bg-[#1C2022]/70 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 text-[11px] font-semibold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider">
-              <tr>
-                <th className="py-3 px-4">Symbol</th>
-                <th className="py-3 px-3 text-right">Shares</th>
-                <th className="py-3 px-3 text-right">Avg Cost</th>
-                <th className="py-3 px-3 text-right">Current Price</th>
-                <th className="py-3 px-3 text-right">Market Value</th>
-                <th className="py-3 px-3 text-right">Gain / Loss</th>
-                <th className="py-3 px-3 text-center">Weight</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/10">
-              {holdings.map(h => {
-                const isGain = h.unrealized_pnl >= 0;
-                const weight = totalValue > 0 ? ((h.current_value / totalValue) * 100).toFixed(1) : '0';
-
-                return (
-                  <tr key={h.id} className="hover:bg-[#FFFCF6]/80 dark:hover:bg-[#1C2022]/80 transition-colors">
-                    {/* Symbol */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-[#2F7D68]/15 border border-[#2F7D68]/30 flex items-center justify-center font-mono font-bold text-xs text-[#2F7D68] dark:text-[#3DA88D]">
-                          {h.symbol.slice(0, 3)}
-                        </div>
-                        <div>
-                          <span className="font-mono font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">{h.symbol}</span>
-                          <div className="text-[11px] text-[#77736C] dark:text-[#9E988E] line-clamp-1">{h.company_name}</div>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Shares */}
-                    <td className="py-3 px-3 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
-                      {h.shares.toLocaleString()}
-                    </td>
-
-                    {/* Avg Cost */}
-                    <td className="py-3 px-3 text-right font-mono text-[#77736C] dark:text-[#9E988E]">
-                      PKR {h.avg_buy_price.toFixed(2)}
-                    </td>
-
-                    {/* Current Price */}
-                    <td className="py-3 px-3 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
-                      PKR {h.current_price.toFixed(2)}
-                    </td>
-
-                    {/* Market Value */}
-                    <td className="py-3 px-3 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
-                      PKR {h.current_value.toLocaleString()}
-                    </td>
-
-                    {/* P&L */}
-                    <td className="py-3 px-3 text-right font-mono">
-                      <div className={`font-bold ${isGain ? 'text-[#287A50] dark:text-[#34A86E]' : 'text-[#C64C4C] dark:text-[#E05C5C]'}`}>
-                        {isGain ? '+' : ''}PKR {h.unrealized_pnl.toLocaleString()}
-                      </div>
-                      <div className={`text-[10px] ${isGain ? 'text-[#287A50] dark:text-[#34A86E]' : 'text-[#C64C4C] dark:text-[#E05C5C]'}`}>
-                        {isGain ? '+' : ''}{h.unrealized_pnl_pct.toFixed(2)}%
-                      </div>
-                    </td>
-
-                    {/* Weight */}
-                    <td className="py-3 px-3 text-center">
-                      <span className="font-mono text-xs text-[#77736C] dark:text-[#9E988E] px-2 py-0.5 rounded-full bg-[#E7E0D5]/60 dark:bg-[#1C2022]/80 border border-[#DDD5C9]/60 dark:border-[#DDD5C9]/20">
-                        {weight}%
-                      </span>
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => removeHolding(h.id)}
-                        className="p-1.5 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 text-[#77736C] hover:text-[#C64C4C] hover:border-[#C64C4C]/40 transition-colors"
-                        title="Remove holding"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      {/* 4. Log Trade Modal */}
-      {isTradeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-[#FFFCF6]/95 dark:bg-[#1C2022]/95 border border-[#DDD5C9] dark:border-[#DDD5C9]/20 rounded-3xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-3">
-              <span className="font-bold text-base text-[#252A2B] dark:text-[#F4EFE6]">Log New PSX Trade</span>
-              <button
-                onClick={() => setIsTradeModalOpen(false)}
-                className="p-1 rounded-full text-[#77736C] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]"
+          {holdings.length === 0 ? (
+            <div className="p-12 text-center flex flex-col items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-[#2F7D68]/10 text-[#2F7D68] flex items-center justify-center mb-3">
+                <Briefcase className="w-7 h-7" />
+              </div>
+              <h4 className="font-bold text-base text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                No active stock holdings
+              </h4>
+              <p className="text-xs text-[#77736C] dark:text-[#9E988E] max-w-sm mb-4">
+                Your portfolio for account <strong>{user?.email}</strong> is completely empty. Click below to add your first PSX stock purchase.
+              </p>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setTradeError(null);
+                  setIsTradeModalOpen(true);
+                }}
               >
-                <X className="w-4 h-4" />
-              </button>
+                <Plus className="w-4 h-4 mr-1.5" />
+                Add First Stock
+              </Button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/20 text-[11px] font-bold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider bg-black/[0.02] dark:bg-white/[0.02]">
+                    <th className="py-3 px-4">Stock</th>
+                    <th className="py-3 px-4 text-right">Shares</th>
+                    <th className="py-3 px-4 text-right">Avg Cost</th>
+                    <th className="py-3 px-4 text-right">Current Price</th>
+                    <th className="py-3 px-4 text-right">Total Invested</th>
+                    <th className="py-3 px-4 text-right">Market Value</th>
+                    <th className="py-3 px-4 text-right">Unrealized P&amp;L</th>
+                    <th className="py-3 px-4 text-right">Weight</th>
+                    <th className="py-3 px-4 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/10">
+                  {holdings.map((h) => {
+                    const isProfit = h.unrealized_pnl >= 0;
+                    return (
+                      <tr key={h.symbol} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.015] transition-colors">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2">
+                            <div>
+                              <div className="font-extrabold text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1.5">
+                                {h.symbol}
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-[#2F7D68]/10 text-[#2F7D68] dark:text-[#3DA88D] font-mono">
+                                  {h.sector.split(' ')[0]}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-[#77736C] dark:text-[#9E988E] truncate max-w-[140px] sm:max-w-[200px]">
+                                {h.company_name}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+                          {h.shares.toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono text-[#77736C] dark:text-[#9E988E]">
+                          PKR {h.avg_buy_price.toFixed(2)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                          PKR {h.current_price.toFixed(2)}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono text-[#77736C] dark:text-[#9E988E]">
+                          PKR {Math.round(h.total_cost).toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                          PKR {Math.round(h.current_value).toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className={`font-mono font-bold flex items-center justify-end gap-1 ${isProfit ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                            {isProfit ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
+                            {isProfit ? '+' : ''}PKR {Math.round(h.unrealized_pnl).toLocaleString()}
+                          </div>
+                          <div className={`text-[10px] font-mono ${isProfit ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                            ({isProfit ? '+' : ''}{h.unrealized_pnl_pct.toFixed(2)}%)
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+                          {h.portfolio_weight_pct.toFixed(1)}%
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          <button
+                            onClick={() => navigate(`/analysis/${h.symbol}`)}
+                            title="Analyze in unified workspace"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2F7D68] hover:underline"
+                          >
+                            Analyze
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* 5. TAB CONTENT: AUDITABLE TRANSACTION HISTORY */}
+      {activeTab === 'TRANSACTIONS' && (
+        <Card className="overflow-hidden p-0 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20">
+          <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#DDD5C9]/50 dark:border-[#DDD5C9]/15 bg-white/40 dark:bg-[#141617]/40">
+            <div>
+              <h3 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6]">
+                Auditable Transaction Ledger
+              </h3>
+              <p className="text-xs text-[#77736C] dark:text-[#9E988E]">
+                Complete audit history of buy and sell executions recorded under user identity <strong>{user?.email}</strong>.
+              </p>
+            </div>
+          </div>
+
+          {transactions.length === 0 ? (
+            <div className="p-10 text-center text-xs text-[#77736C]">
+              No transactions have been logged yet for this account.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/20 text-[11px] font-bold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider bg-black/[0.02] dark:bg-white/[0.02]">
+                    <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-4">Type</th>
+                    <th className="py-3 px-4">Stock</th>
+                    <th className="py-3 px-4 text-right">Shares</th>
+                    <th className="py-3 px-4 text-right">Price (PKR)</th>
+                    <th className="py-3 px-4 text-right">Fee (PKR)</th>
+                    <th className="py-3 px-4 text-right">Total (PKR)</th>
+                    <th className="py-3 px-4">Notes</th>
+                    <th className="py-3 px-4 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/10">
+                  {transactions.map((tx) => (
+                    <tr key={tx.id} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.015] transition-colors">
+                      <td className="py-3 px-4 font-mono text-xs text-[#77736C] dark:text-[#9E988E]">
+                        {tx.transaction_date}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          tx.transaction_type === 'BUY'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+                        }`}>
+                          {tx.transaction_type}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                        {tx.symbol}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold">
+                        {tx.shares.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono">
+                        {tx.price_pkr.toFixed(2)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono text-[#77736C]">
+                        {tx.transaction_cost.toFixed(2)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-bold">
+                        {Math.round(tx.total_amount).toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#77736C] dark:text-[#9E988E] max-w-[160px] truncate">
+                        {tx.notes || '-'}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <button
+                          onClick={() => handleDeleteTransaction(tx.id)}
+                          title="Delete transaction"
+                          className="p-1 rounded text-[#77736C] hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* 6. TAB CONTENT: PORTFOLIO ANALYTICS */}
+      {activeTab === 'ANALYTICS' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Sector Allocation Breakdown */}
+          <Card className="p-5 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20">
+            <h4 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+              Sector Allocation
+            </h4>
+            <p className="text-xs text-[#77736C] dark:text-[#9E988E] mb-4">
+              Capital distribution across PSX market sectors.
+            </p>
+
+            {analytics?.sector_allocation?.length ? (
+              <div className="space-y-3">
+                {analytics.sector_allocation.map((sec: any) => (
+                  <div key={sec.sector} className="space-y-1">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span className="text-[#252A2B] dark:text-[#F4EFE6] truncate max-w-[200px]">
+                        {sec.sector}
+                      </span>
+                      <span className="font-mono text-[#77736C] dark:text-[#9E988E]">
+                        PKR {Math.round(sec.value).toLocaleString()} ({sec.percentage}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-black/5 dark:bg-white/5 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#2F7D68] to-[#3DA88D] rounded-full"
+                        style={{ width: `${Math.min(100, sec.percentage)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 text-center text-xs text-[#77736C]">
+                No sector analytics available until stocks are added.
+              </div>
+            )}
+          </Card>
+
+          {/* Performance Highlights */}
+          <Card className="p-5 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 flex flex-col justify-between">
+            <div>
+              <h4 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                Holding Performance Highlights
+              </h4>
+              <p className="text-xs text-[#77736C] dark:text-[#9E988E] mb-4">
+                Best and worst performing holdings based on current market valuation.
+              </p>
+
+              {analytics?.best_performer ? (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                    <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 uppercase">
+                      Top Outperformer
+                    </div>
+                    <div className="flex items-center justify-between mt-1">
+                      <strong className="text-sm font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+                        {analytics.best_performer.symbol}
+                      </strong>
+                      <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                        +{analytics.best_performer.unrealized_pnl_pct}% (+PKR {Math.round(analytics.best_performer.unrealized_pnl).toLocaleString()})
+                      </span>
+                    </div>
+                  </div>
+
+                  {analytics.worst_performer && (
+                    <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                      <div className="text-[11px] font-bold text-rose-800 dark:text-rose-400 uppercase">
+                        Lagging Position
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <strong className="text-sm font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+                          {analytics.worst_performer.symbol}
+                        </strong>
+                        <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400">
+                          {analytics.worst_performer.unrealized_pnl_pct}% (PKR {Math.round(analytics.worst_performer.unrealized_pnl).toLocaleString()})
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-xs text-[#77736C]">
+                  No performance metrics available yet.
+                </div>
+              )}
             </div>
 
-            <form onSubmit={handleAddTrade} className="space-y-4 text-xs">
-              {/* Type: BUY / SELL */}
-              <div className="flex items-center gap-2">
+            <div className="mt-4 pt-3 border-t border-[#DDD5C9]/40 dark:border-[#DDD5C9]/15 text-[11px] text-[#77736C]">
+              🛡️ All records are encrypted and isolated per authenticated Google session.
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* 7. Trade Execution Modal */}
+      {isTradeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-2xl bg-[#FFFCF6] dark:bg-[#1C2022] border border-[#DDD5C9] dark:border-[#DDD5C9]/25 shadow-2xl p-5 sm:p-6 relative">
+            <button
+              onClick={() => setIsTradeModalOpen(false)}
+              className="absolute right-4 top-4 text-[#77736C] hover:text-[#252A2B] dark:hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="font-extrabold text-base sm:text-lg text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+              Record Portfolio Transaction
+            </h3>
+            <p className="text-xs text-[#77736C] dark:text-[#9E988E] mb-4">
+              Enter execution details for your personal account (<strong>{user?.email}</strong>).
+            </p>
+
+            {tradeError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs mb-3 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{tradeError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAddTrade} className="space-y-4">
+              {/* Type Switcher */}
+              <div className="flex rounded-xl bg-black/5 dark:bg-white/5 p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setTradeType('BUY')}
-                  className={`flex-1 py-2 rounded-full font-bold border transition-colors ${
+                  className={`flex-1 py-1.5 rounded-lg font-bold transition-all ${
                     tradeType === 'BUY'
-                      ? 'bg-gradient-to-r from-[#287A50] to-[#1F5C4C] text-white border-[#287A50]'
-                      : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border-[#DDD5C9] text-[#77736C]'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-[#77736C]'
                   }`}
                 >
-                  BUY
+                  BUY (Accumulate)
                 </button>
                 <button
                   type="button"
                   onClick={() => setTradeType('SELL')}
-                  className={`flex-1 py-2 rounded-full font-bold border transition-colors ${
+                  className={`flex-1 py-1.5 rounded-lg font-bold transition-all ${
                     tradeType === 'SELL'
-                      ? 'bg-gradient-to-r from-[#C64C4C] to-[#A03838] text-white border-[#C64C4C]'
-                      : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border-[#DDD5C9] text-[#77736C]'
+                      ? 'bg-rose-600 text-white shadow-sm'
+                      : 'text-[#77736C]'
                   }`}
                 >
-                  SELL
+                  SELL (Liquidate)
                 </button>
               </div>
 
-              {/* Symbol */}
-              <div className="space-y-1">
-                <label className="font-semibold text-[#252A2B] dark:text-[#F4EFE6]">Symbol Ticker</label>
-                <input
+              <div>
+                <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                  PSX Stock Symbol
+                </label>
+                <Input
                   type="text"
                   required
+                  placeholder="e.g. MEBL, OGDC, SYS, LUCK"
                   value={tradeSymbol}
                   onChange={e => setTradeSymbol(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-[#252A2B] dark:text-[#F4EFE6] font-mono uppercase font-bold outline-none focus:border-[#2F7D68]"
-                  placeholder="e.g. MEBL, OGDC, SYS"
+                  className="uppercase font-mono font-bold"
                 />
               </div>
 
-              {/* Shares */}
-              <div className="space-y-1">
-                <label className="font-semibold text-[#252A2B] dark:text-[#F4EFE6]">Number of Shares</label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  value={tradeShares}
-                  onChange={e => setTradeShares(Number(e.target.value))}
-                  className="w-full px-3.5 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-[#252A2B] dark:text-[#F4EFE6] font-mono font-bold outline-none focus:border-[#2F7D68]"
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                    Shares
+                  </label>
+                  <Input
+                    type="number"
+                    required
+                    min={1}
+                    value={tradeShares}
+                    onChange={e => setTradeShares(Number(e.target.value))}
+                    className="font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                    Execution Price (PKR)
+                  </label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    required
+                    min={0.1}
+                    value={tradePrice}
+                    onChange={e => setTradePrice(Number(e.target.value))}
+                    className="font-mono font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                    Brokerage Fee (PKR)
+                  </label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    value={tradeCost}
+                    onChange={e => setTradeCost(Number(e.target.value))}
+                    className="font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                    Execution Date
+                  </label>
+                  <Input
+                    type="date"
+                    required
+                    value={tradeDate}
+                    onChange={e => setTradeDate(e.target.value)}
+                    className="font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                  Transaction Notes (Optional)
+                </label>
+                <Input
+                  type="text"
+                  placeholder="e.g. Dividend reinvestment, swing trade"
+                  value={tradeNotes}
+                  onChange={e => setTradeNotes(e.target.value)}
                 />
               </div>
 
-              {/* Execution Price */}
-              <div className="space-y-1">
-                <label className="font-semibold text-[#252A2B] dark:text-[#F4EFE6]">Execution Price (PKR)</label>
-                <input
-                  type="number"
-                  step="0.05"
-                  required
-                  value={tradePrice}
-                  onChange={e => setTradePrice(Number(e.target.value))}
-                  className="w-full px-3.5 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-[#252A2B] dark:text-[#F4EFE6] font-mono font-bold outline-none focus:border-[#2F7D68]"
-                />
+              <div className="p-3 rounded-xl bg-[#2F7D68]/10 text-xs flex items-center justify-between font-mono">
+                <span className="text-[#77736C]">Total Investment:</span>
+                <strong className="text-[#2F7D68] text-sm">
+                  PKR {((tradeShares * tradePrice) + Number(tradeCost || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </strong>
               </div>
 
-              {/* Total Calculation */}
-              <div className="p-3 rounded-2xl bg-[#E7E0D5]/40 dark:bg-[#1C2022]/60 border border-[#DDD5C9]/60 dark:border-[#DDD5C9]/20 flex items-center justify-between text-xs">
-                <span className="text-[#77736C] dark:text-[#9E988E]">Total Trade Value:</span>
-                <span className="font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
-                  PKR {(tradeShares * tradePrice).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsTradeModalOpen(false)}
-                  className="flex-1 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#77736C] hover:bg-[#E7E0D5]/50 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2 rounded-full bg-gradient-to-r from-[#2F7D68] to-[#236353] hover:from-[#236353] hover:to-[#1a4d40] text-white font-bold transition-all shadow-md shadow-[#2F7D68]/20"
-                >
-                  Confirm Trade
-                </button>
-              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                disabled={tradeSubmitting}
+                className="w-full"
+              >
+                {tradeSubmitting ? 'Recording...' : 'Commit to Auditable Ledger'}
+              </Button>
             </form>
           </div>
         </div>

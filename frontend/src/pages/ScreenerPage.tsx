@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
 import { DemoBadge } from '@/components/common/DemoBadge';
 import { api } from '@/api/client';
-import { Company } from '@/types';
+import { Company, AIScreenerResponse, ScreenerMatch } from '@/types';
 import {
   SlidersHorizontal,
   Search,
@@ -22,6 +22,8 @@ import {
   BarChart3,
   TrendingUp,
   Layers,
+  Bot,
+  MessageSquare,
 } from 'lucide-react';
 
 interface ScreenerStock extends Company {
@@ -51,6 +53,12 @@ export const ScreenerPage: React.FC = () => {
   const [rsiFilter, setRsiFilter] = useState<'ALL' | 'OVERSOLD' | 'MOMENTUM' | 'OVERBOUGHT'>('ALL');
   const [trendFilter, setTrendFilter] = useState<'ALL' | 'UPTREND' | 'DOWNTREND'>('ALL');
   const [aiVerdictFilter, setAiVerdictFilter] = useState<'ALL' | 'BUY_ONLY'>('ALL');
+
+  // Natural Language AI Screener States
+  const [nlQuery, setNlQuery] = useState('Show me the top 5 PSX stocks with a bullish 10-session outlook');
+  const [aiScreeningActive, setAiScreeningActive] = useState(false);
+  const [aiScreeningLoading, setAiScreeningLoading] = useState(false);
+  const [aiResponse, setAiResponse] = useState<AIScreenerResponse | null>(null);
 
   // Sorting
   const [sortField, setSortField] = useState<keyof ScreenerStock>('aiScore');
@@ -107,6 +115,54 @@ export const ScreenerPage: React.FC = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedSector, shariahOnly, kse100Only, rsiFilter, trendFilter, aiVerdictFilter]);
+
+  // Execute AI Screening
+  const handleRunAIScreener = async (queryText?: string) => {
+    const q = (queryText !== undefined ? queryText : nlQuery).trim();
+    if (!q) return;
+
+    setAiScreeningLoading(true);
+    setAiScreeningActive(true);
+    try {
+      const res = await api.screenStocksAI(q, '10d', selectedSector, 5);
+      setAiResponse(res.data);
+
+      // Synchronize manual filter UI when AI extracts sector or criteria
+      if (res.data?.parsed_filter) {
+        const pf = res.data.parsed_filter;
+        if (pf.sector && pf.sector !== 'ALL') {
+          setSelectedSector(pf.sector);
+        }
+        if (pf.direction === 'Up') {
+          setTrendFilter('UPTREND');
+          setAiVerdictFilter('BUY_ONLY');
+        }
+      }
+    } catch (err) {
+      console.error('Error running AI screener:', err);
+    } finally {
+      setAiScreeningLoading(false);
+    }
+  };
+
+  const handleClearAIScreener = () => {
+    setAiScreeningActive(false);
+    setAiResponse(null);
+  };
+
+  const handleExplainRanking = (match: ScreenerMatch) => {
+    navigate(`/analysis/${match.symbol}`, {
+      state: {
+        symbol: match.symbol,
+        horizon: '10d',
+        screenerRank: match.rank,
+        initialQuestion: `Why did ${match.symbol} rank #${match.rank} in the AI screener for query "${nlQuery}"?`,
+        activeFilters: aiResponse?.parsed_filter,
+        rankingRule: 'Sorted descending by calibrated P(Bullish / Up) from verified 10-session Hybrid Meta-Model',
+        matchData: match,
+      },
+    });
+  };
 
   // Sector company counts
   const sectorCounts = useMemo(() => {
@@ -268,7 +324,234 @@ export const ScreenerPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Top AI Consensus Picks Showcase */}
+      {/* 2. Natural Language AI Search Box */}
+      <Card className="p-5 border-2 border-[#2F7D68]/40 bg-gradient-to-r from-[#FFFCF6] dark:from-[#1C2022] to-[#F7F3EA] dark:to-[#171A1C] shadow-lg relative overflow-hidden">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2F7D68] dark:text-[#3DA88D] mb-2.5">
+          <Sparkles className="w-4 h-4 text-[#2F7D68]" />
+          <span>Natural Language AI Screener</span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="relative flex-1">
+            <Bot className="w-5 h-5 text-[#2F7D68] absolute left-3.5 top-3 pointer-events-none" />
+            <input
+              type="text"
+              value={nlQuery}
+              onChange={e => setNlQuery(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleRunAIScreener()}
+              placeholder="e.g. Show me the top 5 PSX stocks with a bullish 10-session outlook"
+              className="w-full pl-11 pr-4 h-11 rounded-xl border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6] dark:bg-[#121415] text-sm text-[#252A2B] dark:text-[#F4EFE6] placeholder:text-[#77736C] outline-none focus:border-[#2F7D68] shadow-inner"
+            />
+          </div>
+
+          <button
+            onClick={() => handleRunAIScreener()}
+            disabled={aiScreeningLoading}
+            className="px-6 h-11 rounded-xl bg-[#2F7D68] hover:bg-[#256856] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all shrink-0"
+          >
+            {aiScreeningLoading ? (
+              <RefreshCw className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4" />
+            )}
+            <span>{aiScreeningLoading ? 'Screening...' : 'Ask AI Screener'}</span>
+          </button>
+        </div>
+
+        {/* Quick chip suggestions */}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[#77736C] font-medium">Try:</span>
+          {[
+            'Show me the top 5 PSX stocks with a bullish 10-session outlook',
+            'Top 5 Commercial Banks with bullish outlook',
+            'Oil & Gas stocks with bullish 10-session outlook',
+            'Top 5 Cement stocks with bullish outlook',
+          ].map((prompt, idx) => (
+            <button
+              key={idx}
+              onClick={() => {
+                setNlQuery(prompt);
+                handleRunAIScreener(prompt);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-[#E7E0D5]/50 dark:bg-[#252A2C] hover:bg-[#DDD5C9] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60 transition-colors text-[11px]"
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+
+        {/* Interpreted Filters Display Banner */}
+        {aiResponse && (
+          <div className="mt-4 pt-3 border-t border-[#DDD5C9]/40 dark:border-[#DDD5C9]/15 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[#77736C] font-medium">Interpreted Filters:</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] border border-[#2F7D68]/30 font-semibold font-mono">
+                Horizon: {aiResponse.parsed_filter.horizon} (~2 Weeks)
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+                Target: {aiResponse.parsed_filter.direction}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60">
+                Sector: {aiResponse.parsed_filter.sector}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60">
+                Limit: {aiResponse.parsed_filter.limit} stocks
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60">
+                Rank by: {aiResponse.parsed_filter.sort_by}
+              </span>
+            </div>
+
+            <button
+              onClick={handleClearAIScreener}
+              className="text-xs text-[#2F7D68] hover:underline font-semibold"
+            >
+              Reset to Full Directory
+            </button>
+          </div>
+        )}
+      </Card>
+
+      {/* AI Screener Results View (When Active) */}
+      {aiScreeningActive && aiResponse && (
+        <Card className="p-0 overflow-hidden shadow-xl border border-[#2F7D68]/30">
+          <div className="p-4 bg-[#FFFCF6] dark:bg-[#1C2022] border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+              <h3 className="text-sm font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                AI Screener Ranked Results ({aiResponse.results.length} Stocks)
+              </h3>
+            </div>
+            <span className="text-xs text-[#77736C]">
+              Ranked by calibrated P(Bullish) from 10-Session Hybrid Meta-Model
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#E7E0D5]/40 dark:bg-[#171A1C] border-b border-[#DDD5C9] text-[11px] font-semibold text-[#77736C] uppercase tracking-wider">
+                <tr>
+                  <th className="py-3 px-4 w-16 text-center">Rank</th>
+                  <th className="py-3 px-4">Symbol & Company</th>
+                  <th className="py-3 px-3">Sector</th>
+                  <th className="py-3 px-3 text-right">Latest Close</th>
+                  <th className="py-3 px-3 text-center">Market Date</th>
+                  <th className="py-3 px-4 text-center">P(Bullish / Up)</th>
+                  <th className="py-3 px-4 text-center">P(Neutral)</th>
+                  <th className="py-3 px-4 text-center">P(Bearish)</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/15">
+                {aiResponse.results.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="py-8 text-center text-[#77736C]">
+                      No matching stocks found for the requested criteria. Try adjusting the query sector or target direction.
+                    </td>
+                  </tr>
+                ) : (
+                  aiResponse.results.map(match => {
+                    const pBullPct = (match.p_bullish * 100).toFixed(1);
+                    const pNeutPct = (match.p_neutral * 100).toFixed(1);
+                    const pBearPct = (match.p_bearish * 100).toFixed(1);
+
+                    return (
+                      <tr
+                        key={match.symbol}
+                        onClick={() => navigate(`/analysis/${match.symbol}`)}
+                        className="hover:bg-[#FFFCF6]/80 dark:hover:bg-[#1C2022]/80 cursor-pointer transition-colors"
+                      >
+                        <td className="py-3.5 px-4 text-center font-bold">
+                          <span
+                            className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-mono font-bold ${
+                              match.rank === 1
+                                ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40'
+                                : 'bg-[#E7E0D5]/60 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6]'
+                            }`}
+                          >
+                            #{match.rank}
+                          </span>
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-[#2F7D68]/15 border border-[#2F7D68]/30 flex items-center justify-center font-mono font-bold text-xs text-[#2F7D68] dark:text-[#3DA88D]">
+                              {match.symbol.slice(0, 3)}
+                            </div>
+                            <div>
+                              <div className="font-mono font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">
+                                {match.symbol}
+                              </div>
+                              <div className="text-[11px] text-[#77736C] line-clamp-1 max-w-[200px]">
+                                {match.company_name}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-3 text-[#252A2B] dark:text-[#F4EFE6]">
+                          {match.sector}
+                        </td>
+
+                        <td className="py-3.5 px-3 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                          PKR {match.close?.toFixed(2)}
+                        </td>
+
+                        <td className="py-3.5 px-3 text-center font-mono text-[11px] text-[#77736C]">
+                          {match.date}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-center">
+                          <div className="inline-flex flex-col items-center">
+                            <span className="font-mono font-bold text-[#287A50] dark:text-[#389E68] text-xs">
+                              {pBullPct}%
+                            </span>
+                            <div className="w-16 h-1.5 rounded-full bg-[#E7E0D5] dark:bg-[#252A2C] overflow-hidden mt-1">
+                              <div
+                                style={{ width: `${pBullPct}%` }}
+                                className="h-full bg-[#287A50] rounded-full"
+                              />
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4 text-center font-mono text-[#252A2B] dark:text-[#F4EFE6]">
+                          {pNeutPct}%
+                        </td>
+
+                        <td className="py-3.5 px-4 text-center font-mono text-[#C64C4C]">
+                          {pBearPct}%
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="flex items-center justify-end gap-2" onClick={e => e.stopPropagation()}>
+                            <button
+                              onClick={() => handleExplainRanking(match)}
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2F7D68]/15 hover:bg-[#2F7D68] text-[#2F7D68] hover:text-white border border-[#2F7D68]/30 text-xs font-semibold transition-all"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5" />
+                              <span>Explain ranking</span>
+                            </button>
+
+                            <button
+                              onClick={() => navigate(`/analysis/${match.symbol}`)}
+                              className="p-1.5 rounded-lg bg-[#E7E0D5]/50 dark:bg-[#252A2C] hover:bg-[#DDD5C9] text-[#77736C] transition-colors"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {/* 3. Top AI Consensus Picks Showcase */}
       <div>
         <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#252A2B] dark:text-[#F4EFE6] uppercase tracking-wider">
           <Sparkles className="w-4 h-4 text-[#2F7D68]" />

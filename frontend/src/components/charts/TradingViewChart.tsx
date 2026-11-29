@@ -12,7 +12,19 @@ import {
 } from 'lightweight-charts';
 import { useTheme } from '@/context/ThemeContext';
 import { Candle, Pattern } from '@/types';
-import { Sparkles, Eye, EyeOff } from 'lucide-react';
+import {
+  ActiveIndicator,
+  CandleData,
+  calculateSMA,
+  calculateEMA,
+  calculateRSI,
+  calculateBollingerBands,
+  calculateMACD,
+  calculateStochastic,
+  calculateOBV,
+  calculateATR,
+} from '@/utils/indicatorMath';
+import { Sparkles, Eye, EyeOff, Layers, Sliders, X } from 'lucide-react';
 
 interface TradingViewChartProps {
   candles: Candle[];
@@ -22,32 +34,42 @@ interface TradingViewChartProps {
   height?: number;
   showVolume?: boolean;
   showEMAs?: boolean;
+  activeIndicators?: ActiveIndicator[];
+  onRemoveIndicator?: (id: string) => void;
+  timeframe?: string;
+  onTimeframeChange?: (tf: string) => void;
 }
 
 export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   candles,
   patterns = [],
   selectedDate = null,
-  symbol = 'KSE100',
-  height = 420,
+  symbol = 'SELECT',
+  height = 440,
   showVolume = true,
-  showEMAs = true,
+  activeIndicators = [],
+  onRemoveIndicator,
+  timeframe = 'ALL',
+  onTimeframeChange,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
+  const subChartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
+  const subChartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
 
   const { theme } = useTheme();
-  const [activeTimeframe, setActiveTimeframe] = useState('ALL');
+  const [internalTimeframe, setInternalTimeframe] = useState(timeframe);
   const [hoveredCandle, setHoveredCandle] = useState<Candle | null>(null);
   const [showPatternMarkers, setShowPatternMarkers] = useState(false);
 
   const isDark = theme === 'dark';
+  const effectiveTimeframe = onTimeframeChange ? timeframe : internalTimeframe;
 
   // Filter candles based on active timeframe
   const filteredCandles = useMemo(() => {
     if (!candles || candles.length === 0) return [];
-    if (activeTimeframe === 'ALL') return candles;
+    if (effectiveTimeframe === 'ALL') return candles;
 
     const countMap: Record<string, number> = {
       '1D': 1,
@@ -57,10 +79,21 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       '6M': 130,
       '1Y': 252,
     };
-    const count = countMap[activeTimeframe] || candles.length;
+    const count = countMap[effectiveTimeframe] || candles.length;
     return candles.slice(-count);
-  }, [candles, activeTimeframe]);
+  }, [candles, effectiveTimeframe]);
 
+  // Separate indicators into Overlay (drawn on price) vs Sub-pane (drawn below)
+  const overlayIndicators = useMemo(
+    () => activeIndicators.filter(i => i.isOverlay),
+    [activeIndicators]
+  );
+  const subIndicators = useMemo(
+    () => activeIndicators.filter(i => !i.isOverlay),
+    [activeIndicators]
+  );
+
+  // Setup Main Price Chart
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
@@ -69,40 +102,40 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
     const chart = createChart(container, {
       width: container.clientWidth,
-      height: height,
+      height: subIndicators.length > 0 ? height * 0.72 : height,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: isDark ? '#94A3B8' : '#475569',
+        textColor: isDark ? '#9E988E' : '#77736C',
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
       },
       grid: {
-        vertLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)' },
-        horzLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)' },
+        vertLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
+        horzLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
       },
       crosshair: {
         mode: 1,
         vertLine: {
-          color: '#238989',
+          color: '#2F7D68',
           width: 1,
           style: 2,
-          labelBackgroundColor: '#238989',
+          labelBackgroundColor: '#2F7D68',
         },
         horzLine: {
-          color: '#238989',
+          color: '#2F7D68',
           width: 1,
           style: 2,
-          labelBackgroundColor: '#238989',
+          labelBackgroundColor: '#2F7D68',
         },
       },
       rightPriceScale: {
-        borderColor: isDark ? '#22363B' : '#E2E8F0',
+        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
         scaleMargins: {
-          top: 0.12,
+          top: 0.1,
           bottom: showVolume ? 0.22 : 0.1,
         },
       },
       timeScale: {
-        borderColor: isDark ? '#22363B' : '#E2E8F0',
+        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
         timeVisible: true,
         secondsVisible: false,
       },
@@ -110,7 +143,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
     chartRef.current = chart;
 
-    // 1. Candlestick series with authentic Green / Red styling
+    // 1. Candlestick series
     const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#287A50',
       downColor: '#C64C4C',
@@ -128,37 +161,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     if (showVolume) {
       volumeSeries = chart.addSeries(HistogramSeries, {
         color: '#2F7D68',
-        priceFormat: {
-          type: 'volume',
-        },
-        priceScaleId: '', // overlay
+        priceFormat: { type: 'volume' },
+        priceScaleId: '',
       });
       volumeSeries.priceScale().applyOptions({
-        scaleMargins: {
-          top: 0.8,
-          bottom: 0,
-        },
+        scaleMargins: { top: 0.82, bottom: 0 },
       });
     }
 
-    // 3. EMA Overlays
-    let ema20Series: ISeriesApi<'Line'> | null = null;
-    let ema50Series: ISeriesApi<'Line'> | null = null;
-    if (showEMAs) {
-      ema20Series = chart.addSeries(LineSeries, {
-        color: '#2F7D68', // Deep Jade EMA 20
-        lineWidth: 2,
-        title: 'EMA 20',
-      });
-      ema50Series = chart.addSeries(LineSeries, {
-        color: '#E67E22', // Amber-Orange EMA 50
-        lineWidth: 2,
-        title: 'EMA 50',
-      });
-    }
-
-    // Populate data
-    if (filteredCandles && filteredCandles.length > 0) {
+    if (filteredCandles.length > 0) {
       const formattedCandles = filteredCandles.map(c => ({
         time: c.time as Time,
         open: c.open,
@@ -172,59 +183,74 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         const volumeData = filteredCandles.map(c => ({
           time: c.time as Time,
           value: c.volume,
-          color: c.close >= c.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)',
+          color: c.close >= c.open ? 'rgba(40, 122, 80, 0.35)' : 'rgba(198, 76, 76, 0.35)',
         }));
         volumeSeries.setData(volumeData);
       }
 
-      if (ema20Series) {
-        const ema20Data = filteredCandles
-          .filter(c => c.ema20 !== undefined && c.ema20 !== null)
-          .map(c => ({ time: c.time as Time, value: c.ema20 as number }));
-        ema20Series.setData(ema20Data);
-      }
+      // Dynamic Main Overlay Indicators (SMA, EMA, Bollinger Bands)
+      const candleDataForMath: CandleData[] = filteredCandles.map(c => ({
+        time: c.time,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+        volume: c.volume,
+      }));
 
-      if (ema50Series) {
-        const ema50Data = filteredCandles
-          .filter(c => c.ema50 !== undefined && c.ema50 !== null)
-          .map(c => ({ time: c.time as Time, value: c.ema50 as number }));
-        ema50Series.setData(ema50Data);
-      }
+      overlayIndicators.forEach(ind => {
+        if (ind.name === 'SMA') {
+          const period = ind.params.period || 20;
+          const smaData = calculateSMA(candleDataForMath, period);
+          const lineSeries = chart.addSeries(LineSeries, {
+            color: ind.color || '#2F7D68',
+            lineWidth: 2,
+            title: `SMA ${period}`,
+          });
+          lineSeries.setData(smaData.map(d => ({ time: d.time as Time, value: d.value! })));
+        } else if (ind.name === 'EMA') {
+          const period = ind.params.period || 20;
+          const emaData = calculateEMA(candleDataForMath, period);
+          const lineSeries = chart.addSeries(LineSeries, {
+            color: ind.color || '#694E7A',
+            lineWidth: 2,
+            title: `EMA ${period}`,
+          });
+          lineSeries.setData(emaData.map(d => ({ time: d.time as Time, value: d.value! })));
+        } else if (ind.name === 'BB') {
+          const period = ind.params.period || 20;
+          const std = ind.params.std || 2;
+          const bbData = calculateBollingerBands(candleDataForMath, period, std);
 
-      // Attach Candlestick Pattern Markers directly on chart bars
-      if (showPatternMarkers && patterns && patterns.length > 0) {
-        const candleDates = new Set(filteredCandles.map(c => c.time));
-        const activePatterns = patterns.filter(p => candleDates.has(p.date));
-        // Show text label on the 8 most recent patterns to keep chart readable, shapes on others
-        const recentDatesWithText = new Set(activePatterns.slice(-8).map(p => p.date));
+          const upperSeries = chart.addSeries(LineSeries, {
+            color: '#3B82F6',
+            lineWidth: 1,
+            lineStyle: 2,
+            title: `BB Upper (${period}, ${std})`,
+          });
+          const midSeries = chart.addSeries(LineSeries, {
+            color: '#93C5FD',
+            lineWidth: 1,
+            title: `BB Mid`,
+          });
+          const lowerSeries = chart.addSeries(LineSeries, {
+            color: '#3B82F6',
+            lineWidth: 1,
+            lineStyle: 2,
+            title: `BB Lower`,
+          });
 
-        const patternMarkers = activePatterns.map(p => {
-          const isBull = p.type === 'BULLISH';
-          const isBear = p.type === 'BEARISH';
-          const hasLabel = recentDatesWithText.has(p.date);
-          return {
-            time: p.date as Time,
-            position: (isBull ? 'belowBar' : 'aboveBar') as any,
-            color: isBull ? '#10B981' : isBear ? '#F43F5E' : '#EAB308',
-            shape: (isBull ? 'arrowUp' : isBear ? 'arrowDown' : 'circle') as any,
-            text: hasLabel ? p.name : '',
-          };
-        });
-
-        if (patternMarkers.length > 0) {
-          try {
-            createSeriesMarkers(candleSeries, patternMarkers);
-          } catch (e) {
-            console.warn('Failed to set pattern markers:', e);
-          }
+          upperSeries.setData(bbData.map(d => ({ time: d.time as Time, value: d.upper! })));
+          midSeries.setData(bbData.map(d => ({ time: d.time as Time, value: d.middle! })));
+          lowerSeries.setData(bbData.map(d => ({ time: d.time as Time, value: d.lower! })));
         }
-      }
+      });
 
       chart.timeScale().fitContent();
       setHoveredCandle(filteredCandles[filteredCandles.length - 1]);
     }
 
-    // Crosshair move listener for HUD
+    // Subscribe to crosshair move
     chart.subscribeCrosshairMove(param => {
       if (!param || !param.time || !param.seriesData) {
         if (filteredCandles.length > 0) setHoveredCandle(filteredCandles[filteredCandles.length - 1]);
@@ -233,13 +259,10 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       const data = param.seriesData.get(candleSeries);
       if (data) {
         const match = filteredCandles.find(c => c.time === (param.time as string));
-        if (match) {
-          setHoveredCandle(match);
-        }
+        if (match) setHoveredCandle(match);
       }
     });
 
-    // Resize handler
     const handleResize = () => {
       if (container && chart) {
         chart.applyOptions({ width: container.clientWidth });
@@ -251,148 +274,224 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       window.removeEventListener('resize', handleResize);
       chart.remove();
     };
-  }, [filteredCandles, patterns, showPatternMarkers, isDark, height, showVolume, showEMAs]);
+  }, [filteredCandles, isDark, showVolume, overlayIndicators, subIndicators.length, height]);
 
-  // Handle focus when a pattern is clicked in the list
+  // Setup Sub-Pane Chart for Momentum & Oscillator Indicators (RSI, MACD, STOCH, OBV, ATR)
   useEffect(() => {
-    if (selectedDate && chartRef.current && filteredCandles.length > 0) {
-      const idx = filteredCandles.findIndex(c => c.time === selectedDate);
-      if (idx !== -1) {
-        setHoveredCandle(filteredCandles[idx]);
-        const start = Math.max(0, idx - 15);
-        const end = Math.min(filteredCandles.length - 1, idx + 15);
-        try {
-          chartRef.current.timeScale().setVisibleRange({
-            from: filteredCandles[start].time as Time,
-            to: filteredCandles[end].time as Time,
-          });
-        } catch {
-          // Fallback if range fails
-          chartRef.current.timeScale().fitContent();
-        }
-      }
-    }
-  }, [selectedDate, filteredCandles]);
+    if (!subChartContainerRef.current || subIndicators.length === 0) return;
 
-  const latest = hoveredCandle || filteredCandles[filteredCandles.length - 1] || null;
+    const container = subChartContainerRef.current;
+    container.innerHTML = '';
+
+    const subChart = createChart(container, {
+      width: container.clientWidth,
+      height: Math.max(120, height * 0.28),
+      layout: {
+        background: { type: ColorType.Solid, color: 'transparent' },
+        textColor: isDark ? '#9E988E' : '#77736C',
+        fontFamily: "'Inter', sans-serif",
+      },
+      grid: {
+        vertLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
+        horzLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
+      },
+      rightPriceScale: {
+        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
+      },
+      timeScale: {
+        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
+        timeVisible: true,
+      },
+    });
+
+    subChartRef.current = subChart;
+
+    const candleDataForMath: CandleData[] = filteredCandles.map(c => ({
+      time: c.time,
+      open: c.open,
+      high: c.high,
+      low: c.low,
+      close: c.close,
+      volume: c.volume,
+    }));
+
+    subIndicators.forEach(ind => {
+      if (ind.name === 'RSI') {
+        const period = ind.params.period || 14;
+        const rsiData = calculateRSI(candleDataForMath, period);
+        const rsiLine = subChart.addSeries(LineSeries, {
+          color: ind.color || '#A855F7',
+          lineWidth: 2,
+          title: `RSI (${period})`,
+        });
+        rsiLine.setData(rsiData.map(d => ({ time: d.time as Time, value: d.value! })));
+      } else if (ind.name === 'MACD') {
+        const fast = ind.params.fast || 12;
+        const slow = ind.params.slow || 26;
+        const sig = ind.params.signal || 9;
+        const macdData = calculateMACD(candleDataForMath, fast, slow, sig);
+
+        const macdLine = subChart.addSeries(LineSeries, {
+          color: '#3B82F6',
+          lineWidth: 2,
+          title: `MACD (${fast},${slow})`,
+        });
+        const sigLine = subChart.addSeries(LineSeries, {
+          color: '#F97316',
+          lineWidth: 1,
+          title: `Signal (${sig})`,
+        });
+        const histSeries = subChart.addSeries(HistogramSeries, {
+          color: '#10B981',
+          title: `Hist`,
+        });
+
+        macdLine.setData(macdData.map(d => ({ time: d.time as Time, value: d.macd! })));
+        sigLine.setData(macdData.map(d => ({ time: d.time as Time, value: d.signal! })));
+        histSeries.setData(
+          macdData.map(d => ({
+            time: d.time as Time,
+            value: d.hist!,
+            color: d.hist! >= 0 ? 'rgba(16, 185, 129, 0.6)' : 'rgba(244, 63, 94, 0.6)',
+          }))
+        );
+      } else if (ind.name === 'STOCH') {
+        const k = ind.params.k || 14;
+        const d = ind.params.d || 3;
+        const stochData = calculateStochastic(candleDataForMath, k, d);
+        const kLine = subChart.addSeries(LineSeries, {
+          color: '#06B6D4',
+          lineWidth: 2,
+          title: `%K (${k})`,
+        });
+        const dLine = subChart.addSeries(LineSeries, {
+          color: '#EC4899',
+          lineWidth: 1,
+          title: `%D (${d})`,
+        });
+        kLine.setData(stochData.map(p => ({ time: p.time as Time, value: p.k! })));
+        dLine.setData(stochData.map(p => ({ time: p.time as Time, value: p.d! })));
+      } else if (ind.name === 'OBV') {
+        const obvData = calculateOBV(candleDataForMath);
+        const obvLine = subChart.addSeries(LineSeries, {
+          color: '#10B981',
+          lineWidth: 2,
+          title: `OBV`,
+        });
+        obvLine.setData(obvData.map(p => ({ time: p.time as Time, value: p.value! })));
+      } else if (ind.name === 'ATR') {
+        const period = ind.params.period || 14;
+        const atrData = calculateATR(candleDataForMath, period);
+        const atrLine = subChart.addSeries(LineSeries, {
+          color: '#F59E0B',
+          lineWidth: 2,
+          title: `ATR (${period})`,
+        });
+        atrLine.setData(atrData.map(p => ({ time: p.time as Time, value: p.value! })));
+      }
+    });
+
+    subChart.timeScale().fitContent();
+
+    const handleResize = () => {
+      if (container && subChart) {
+        subChart.applyOptions({ width: container.clientWidth });
+      }
+    };
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      subChart.remove();
+    };
+  }, [filteredCandles, isDark, subIndicators, height]);
+
+  const handleTfClick = (tf: string) => {
+    if (onTimeframeChange) {
+      onTimeframeChange(tf);
+    } else {
+      setInternalTimeframe(tf);
+    }
+  };
 
   return (
-    <div className="flex flex-col w-full h-full">
-      {/* Chart HUD & Control Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 text-xs">
-        {/* Left: Interactive Price HUD */}
-        {latest ? (
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-[11px] sm:text-xs">
-            <span className="text-[#77736C] dark:text-[#9E988E] font-sans text-xs">{latest.time}</span>
-            <span>
-              <span className="text-[#77736C] dark:text-[#9E988E] mr-1">O:</span>
-              <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{latest.open?.toLocaleString()}</strong>
-            </span>
-            <span>
-              <span className="text-[#77736C] dark:text-[#9E988E] mr-1">H:</span>
-              <strong className="text-[#287A50] dark:text-[#34A86E]">{latest.high?.toLocaleString()}</strong>
-            </span>
-            <span>
-              <span className="text-[#77736C] dark:text-[#9E988E] mr-1">L:</span>
-              <strong className="text-[#C64C4C] dark:text-[#E05C5C]">{latest.low?.toLocaleString()}</strong>
-            </span>
-            <span>
-              <span className="text-[#77736C] dark:text-[#9E988E] mr-1">C:</span>
-              <strong className={latest.close >= latest.open ? 'text-[#287A50] dark:text-[#34A86E]' : 'text-[#C64C4C] dark:text-[#E05C5C]'}>
-                {latest.close?.toLocaleString()}
-              </strong>
-            </span>
-            <span className="hidden sm:inline">
-              <span className="text-[#77736C] dark:text-[#9E988E] mr-1">Vol:</span>
-              <strong className="text-[#252A2B] dark:text-[#F4EFE6]">
-                {(latest.volume / 1000000).toFixed(2)}M
-              </strong>
-            </span>
-            {latest.pattern && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#C47C4F]/15 text-[#C47C4F] border border-[#C47C4F]/30">
-                ★ {latest.pattern}
-              </span>
-            )}
-          </div>
-        ) : (
-          <div className="text-[#77736C]">Loading chart telemetry...</div>
-        )}
-
-        {/* Right: Pattern Toggle & Timeframe Selectors */}
-        <div className="flex items-center gap-2">
-          {/* Pattern Toggle Button */}
-          {patterns && patterns.length > 0 && (
+    <div className="flex flex-col h-full space-y-2">
+      {/* Top Chart Toolbar with Timeframe Controls & Active Indicator Badges */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        {/* Timeframe selector */}
+        <div className="flex items-center gap-1 p-1 rounded-full bg-[#E7E0D5]/60 dark:bg-[#252A2C]/60 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 text-xs">
+          {['1D', '5D', '1M', '3M', '6M', '1Y', 'ALL'].map(tf => (
             <button
-              onClick={() => setShowPatternMarkers(!showPatternMarkers)}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all ${
-                showPatternMarkers
-                  ? 'bg-[#694E7A]/15 text-[#694E7A] dark:text-[#A888BF] border-[#694E7A]/30'
-                  : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-[#252A2B] dark:text-[#F4EFE6] border-[#DDD5C9] hover:bg-[#FFFCF6]'
+              key={tf}
+              onClick={() => handleTfClick(tf)}
+              className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] transition-all cursor-pointer ${
+                effectiveTimeframe === tf
+                  ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-xs'
+                  : 'text-[#77736C] dark:text-[#9E988E] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
               }`}
-              title="Toggle candlestick pattern markers on the chart"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Patterns ({patterns.length})</span>
-              {showPatternMarkers ? <Eye className="w-3 h-3 ml-0.5" /> : <EyeOff className="w-3 h-3 ml-0.5" />}
+              {tf}
             </button>
-          )}
-
-          {/* Timeframe Selectors */}
-          <div className="flex items-center gap-0.5 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 p-0.5 rounded-full border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 shadow-sm">
-            {['1M', '3M', '6M', '1Y', 'ALL'].map(tf => (
-              <button
-                key={tf}
-                onClick={() => setActiveTimeframe(tf)}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${
-                  activeTimeframe === tf
-                    ? 'bg-[#2F7D68] text-white shadow-sm'
-                    : 'text-[#77736C] dark:text-[#9E988E] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
-                }`}
-              >
-                {tf}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Main Lightweight Charts Canvas Container */}
-      <div ref={chartContainerRef} className="w-full flex-1 min-h-[350px] mt-2 relative" />
-
-      {/* Legend footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] text-fg-subtle border-t border-border/50">
-        <div className="flex items-center gap-4">
-          {showEMAs && (
-            <>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-0.5 rounded bg-[#2DD4BF]" />
-                <span>EMA 20</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-0.5 rounded bg-[#F59E0B]" />
-                <span>EMA 50</span>
-              </span>
-            </>
-          )}
-          {showVolume && (
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-brand-500/40" />
-              <span>Volume Flow</span>
-            </span>
-          )}
+          ))}
         </div>
 
-        {showPatternMarkers && patterns && patterns.length > 0 && (
-          <div className="flex items-center gap-3 text-[10px]">
-            <span className="flex items-center gap-1">
-              <span className="text-bull font-bold">▲</span> Bullish Marker
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="text-bear font-bold">▼</span> Bearish Marker
-            </span>
+        {/* OHLCV Live HUD Bar */}
+        {hoveredCandle && (
+          <div className="flex items-center gap-3 text-[11px] font-mono text-[#77736C] dark:text-[#9E988E] overflow-x-auto">
+            <span>O: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{hoveredCandle.open?.toFixed(2)}</strong></span>
+            <span>H: <strong className="text-[#287A50]">{hoveredCandle.high?.toFixed(2)}</strong></span>
+            <span>L: <strong className="text-[#C64C4C]">{hoveredCandle.low?.toFixed(2)}</strong></span>
+            <span>C: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{hoveredCandle.close?.toFixed(2)}</strong></span>
+            <span>V: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{(hoveredCandle.volume / 1000).toFixed(0)}k</strong></span>
           </div>
         )}
       </div>
+
+      {/* Active Indicator Badges (Interactive removal & inspection) */}
+      {activeIndicators.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 px-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#77736C] dark:text-[#9E988E] flex items-center gap-1">
+            <Layers className="w-3 h-3 text-[#2F7D68]" />
+            <span>Active Indicators:</span>
+          </span>
+          {activeIndicators.map(ind => (
+            <span
+              key={ind.id}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FFFCF6]/90 dark:bg-[#1C2022]/90 border border-[#DDD5C9] dark:border-[#DDD5C9]/25 text-[#252A2B] dark:text-[#F4EFE6] shadow-xs"
+            >
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ind.color || '#2F7D68' }} />
+              <span>
+                {ind.name}
+                {Object.keys(ind.params).length > 0 && ` (${Object.values(ind.params).join(',')})`}
+              </span>
+              {onRemoveIndicator && (
+                <button
+                  onClick={() => onRemoveIndicator(ind.id)}
+                  className="hover:text-rose-500 transition-colors p-0.5"
+                  title={`Remove ${ind.name}`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Main Candlestick Chart Viewport */}
+      <div className="relative w-full rounded-2xl overflow-hidden border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/60 dark:bg-[#1C2022]/60 backdrop-blur-md">
+        <div ref={chartContainerRef} className="w-full" />
+      </div>
+
+      {/* Sub-Pane Indicator Chart Viewport (Rendered when sub-indicators active) */}
+      {subIndicators.length > 0 && (
+        <div className="relative w-full rounded-2xl overflow-hidden border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/60 dark:bg-[#1C2022]/60 backdrop-blur-md mt-2">
+          <div className="absolute top-2 left-3 z-10 text-[10px] font-bold font-mono text-[#77736C] dark:text-[#9E988E]">
+            {subIndicators.map(s => s.name).join(' / ')} Oscillator Pane
+          </div>
+          <div ref={subChartContainerRef} className="w-full" />
+        </div>
+      )}
     </div>
   );
 };

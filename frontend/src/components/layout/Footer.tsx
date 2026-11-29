@@ -65,7 +65,7 @@ export const Footer: React.FC = () => {
           <div className="space-y-2">
             <span className="font-semibold text-fg text-xs uppercase tracking-wider">AI & Quantitative</span>
             <ul className="space-y-1.5 text-fg-muted">
-              <li><Link to="/assistant" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Research Assistant</Link></li>
+              <li><Link to="/analysis" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">AI Analysis Workspace</Link></li>
               <li><Link to="/insights" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">FinBERT News Feed</Link></li>
               <li><Link to="/insights#announcements" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">PSX Filings & Payouts</Link></li>
               <li><Link to="/analysis/OGDC" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">HMM Regimes & GA</Link></li>

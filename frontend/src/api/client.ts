@@ -268,6 +268,188 @@ export const api = {
       isMock: true,
     };
   },
+
+  // 14. Disconfirmation Agent: Historical Market Regime & Scenario Validation
+  async getDisconfirmationAnalysis(
+    symbol: string,
+    horizonYears: number = 5
+  ): Promise<{ data: any; isMock: boolean }> {
+    try {
+      const res = await fetch(
+        `${BASE_URL}/api/analysis/disconfirmation/${encodeURIComponent(symbol)}?horizon=${horizonYears}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        return { data, isMock: false };
+      }
+    } catch (err) {
+      console.warn('Disconfirmation Agent fetch error:', err);
+    }
+
+    return {
+      data: {
+        symbol,
+        analysis_date: new Date().toISOString(),
+        initial_prediction: 'Bullish',
+        target_horizon: `${horizonYears}-Year Horizon`,
+        current_market_regime: {
+          regime: 'Bullish',
+          trend_strength: 'Moderate',
+          last_close: 248.5,
+          sma_20: 242.1,
+          sma_50: 236.4,
+          sma_200: 215.0,
+          rsi_14: 61.5,
+          annualized_volatility_pct: 18.2,
+          description: 'Constructive uptrend pattern trading above key ascending moving averages.'
+        },
+        historical_comparable_periods: [
+          {
+            period_label: 'Comparable Window 1 (2021 Expansion)',
+            similarity_score: 88.5,
+            historical_regime: 'Bullish',
+            reference_date: '2021-08-15',
+            reference_price_pkr: 142.3,
+            forward_returns: {
+              '3_months_pct': 8.4,
+              '6_months_pct': 16.2,
+              '12_months_pct': 29.5
+            },
+            forward_max_drawdown_pct: -11.2,
+            subsequent_regime_outcome: 'Bullish Trend Expansion'
+          },
+          {
+            period_label: 'Comparable Window 2 (2022 Mid-Cycle)',
+            similarity_score: 83.1,
+            historical_regime: 'Sideways',
+            reference_date: '2022-04-10',
+            reference_price_pkr: 165.0,
+            forward_returns: {
+              '3_months_pct': -2.1,
+              '6_months_pct': 4.5,
+              '12_months_pct': 14.8
+            },
+            forward_max_drawdown_pct: -15.4,
+            subsequent_regime_outcome: 'Rangebound Consolidation'
+          }
+        ],
+        forward_performance_analysis: {
+          analogs_evaluated: 2,
+          avg_forward_return_3m_pct: 3.15,
+          avg_forward_return_6m_pct: 10.35,
+          avg_forward_return_12m_pct: 22.15,
+          median_forward_return_12m_pct: 22.15,
+          worst_case_drawdown_pct: -15.4,
+          win_rate_positive_after_1y_pct: 100.0
+        },
+        disconfirmation_findings: {
+          supporting_evidence: [
+            'All comparable periods maintained positive returns after 12 months.',
+            'Uptrend momentum was confirmed by expanding trading volume.'
+          ],
+          contradicting_evidence: [
+            'Short-term pullbacks (up to -15.4% max drawdown) occurred in 50% of historical analogs.'
+          ],
+          regime_divergences: [
+            'Macro interest rate trajectory differs from historic baseline.'
+          ]
+        },
+        final_validation_result: 'Prediction Supported',
+        overall_outlook: 'Strong Support with Typical Drawdown Risk',
+        disclaimer: 'Disconfirmation validation is an empirical stress-test scenario, not guaranteed performance.'
+      },
+      isMock: true
+    };
+  },
+
+  // 15. User Portfolio Management APIs (Account Isolated & Auditable)
+  async getPortfolioSummary(token: string): Promise<{ data: any; isMock: boolean }> {
+    try {
+      const res = await fetch(`${BASE_URL}/api/portfolio/summary`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return { data, isMock: false };
+      }
+    } catch (err) {
+      console.warn('Portfolio summary fetch error:', err);
+    }
+    return {
+      data: {
+        portfolio_id: 'offline',
+        summary: { total_invested: 0, current_value: 0, unrealized_pnl: 0, unrealized_pnl_pct: 0, realized_pnl: 0, total_stocks: 0, total_shares: 0, total_transaction_costs: 0 },
+        holdings: [],
+        analytics: { sector_allocation: [], stock_allocation: [], best_performer: null, worst_performer: null },
+        transaction_count: 0
+      },
+      isMock: true
+    };
+  },
+
+  async getPortfolioTransactions(token: string, symbol?: string): Promise<{ data: any[]; isMock: boolean }> {
+    try {
+      const url = symbol ? `${BASE_URL}/api/portfolio/transactions?symbol=${encodeURIComponent(symbol)}` : `${BASE_URL}/api/portfolio/transactions`;
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return { data, isMock: false };
+      }
+    } catch (err) {
+      console.warn('Portfolio transactions fetch error:', err);
+    }
+    return { data: [], isMock: true };
+  },
+
+  async addPortfolioTransaction(
+    token: string,
+    payload: {
+      symbol: string;
+      company_name?: string;
+      transaction_type: 'BUY' | 'SELL';
+      shares: number;
+      price_pkr: number;
+      transaction_cost?: number;
+      transaction_date?: string;
+      notes?: string;
+    }
+  ): Promise<{ data: any; success: boolean; error?: string }> {
+    try {
+      const res = await fetch(`${BASE_URL}/api/portfolio/transactions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        return { data, success: true };
+      }
+      return { data, success: false, error: data.detail || 'Transaction failed' };
+    } catch (err: any) {
+      return { data: null, success: false, error: err?.message || 'Network error' };
+    }
+  },
+
+  async deletePortfolioTransaction(token: string, transactionId: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const res = await fetch(`${BASE_URL}/api/portfolio/transactions/${transactionId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        return { success: true };
+      }
+      const data = await res.json();
+      return { success: false, error: data.detail || 'Failed to delete transaction' };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Network error' };
+    }
+  },
 };
 
 // Realistic mock generator for OHLCV candlestick data

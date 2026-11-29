@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/common/Card';
-import { DemoBadge } from '@/components/common/DemoBadge';
+import { Badge } from '@/components/common/Badge';
+import { Button } from '@/components/common/Button';
+import { Input } from '@/components/common/Input';
+import { PageHeader } from '@/components/common/PageHeader';
 import { api } from '@/api/client';
 import { Company } from '@/types';
 import {
@@ -15,6 +18,7 @@ import {
   ChevronRight,
   Search,
   ExternalLink,
+  ShieldCheck,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -89,141 +93,170 @@ export const WatchlistPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-300">
-      {/* 1. Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
-              Custom Watchlist &amp; Alerts
-            </h1>
-            <DemoBadge label="LocalStorage Synced" />
+      {/* 1. Watermelon-style Page Header with Breadcrumbs & Glass Action */}
+      <PageHeader
+        title="Custom Watchlist & Radar"
+        subtitle="Track priority PSX equities, price breakout alerts, and 10-session momentum signals."
+        badge={
+          <Badge variant="brand" size="sm">
+            <ShieldCheck className="w-3 h-3" />
+            <span>Synced Across Sessions</span>
+          </Badge>
+        }
+        breadcrumbs={[
+          { label: 'InvestOPak', href: '/' },
+          { label: 'Watchlist' },
+        ]}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/screener')}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Explore AI Screener</span>
+            </Button>
           </div>
-          <p className="text-xs sm:text-sm text-[#77736C] dark:text-[#9E988E] mt-1">
-            Monitor real-time prices, diagnostic technical states, and custom price alert triggers.
-          </p>
-        </div>
+        }
+      />
 
-        {/* Add Ticker Form */}
+      {/* 2. Add Stock Bar in Translucent Glass Card */}
+      <Card className="p-4 sm:p-5">
         <form
           onSubmit={e => {
             e.preventDefault();
             addSymbol(newSymbolInput);
           }}
-          className="flex items-center gap-2 self-start sm:self-auto"
+          className="flex flex-col sm:flex-row items-center gap-3"
         >
-          <input
-            type="text"
-            placeholder="Add PSX symbol (e.g. HUBC)..."
-            value={newSymbolInput}
-            onChange={e => setNewSymbolInput(e.target.value.toUpperCase())}
-            className="px-4 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-xs font-mono font-bold uppercase placeholder:text-[#77736C] outline-none focus:border-[#2F7D68] w-48 shadow-sm"
-          />
-          <button
+          <div className="relative flex-1 w-full">
+            <Input
+              icon={<Search className="w-4 h-4" />}
+              type="text"
+              placeholder="Add PSX symbol (e.g. ENGRO, FFC, MARI)..."
+              value={newSymbolInput}
+              onChange={e => setNewSymbolInput(e.target.value)}
+              className="uppercase font-mono"
+            />
+          </div>
+          <Button
             type="submit"
-            className="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#2F7D68] to-[#236353] hover:from-[#236353] hover:to-[#1a4d40] shadow-md shadow-[#2F7D68]/20 transition-all"
+            variant="primary"
+            size="md"
+            className="w-full sm:w-auto"
+            disabled={!newSymbolInput.trim()}
           >
             <Plus className="w-4 h-4" />
-            <span>Add</span>
-          </button>
+            <span>Add to Watchlist</span>
+          </Button>
         </form>
-      </div>
+      </Card>
 
-      {/* 2. Master Watchlist Table in Frosted Glass */}
-      <Card className="p-0 overflow-hidden shadow-card">
-        <div className="p-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 flex items-center justify-between">
+      {/* 3. Watchlist Table in Glassmorphism Card */}
+      <Card className="p-0 overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-            <span className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">Tracked Equities ({watchlistRows.length})</span>
+            <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+            <h3 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-[#252A2B] dark:text-[#F4EFE6]">
+              Monitored Equities ({watchlistSymbols.length})
+            </h3>
           </div>
-          <span className="text-xs font-mono text-[#77736C] dark:text-[#9E988E]">Saved to Local Browser Storage</span>
+          <span className="text-xs text-[#77736C] dark:text-[#9E988E]">
+            Point-in-Time Exchange Data
+          </span>
         </div>
 
         {watchlistRows.length === 0 ? (
-          <div className="py-16 text-center space-y-2 text-xs text-[#77736C]">
-            <p>Your watchlist is currently empty.</p>
-            <p>Search for any stock or click the star icon in the Market Screener to track symbols.</p>
+          <div className="p-12 text-center space-y-3">
+            <Star className="w-10 h-10 text-[#77736C] mx-auto opacity-40" />
+            <h4 className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">
+              Your watchlist is empty
+            </h4>
+            <p className="text-xs text-[#77736C] dark:text-[#9E988E] max-w-sm mx-auto">
+              Add PSX symbols above or explore top bullish stocks in the AI Screener.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#E7E0D5]/50 dark:bg-[#252A2C]/60 border-b border-[#DDD5C9]/80 text-[11px] font-semibold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-[#E7E0D5]/40 dark:bg-[#252A2C]/50 text-[#77736C] dark:text-[#9E988E] font-semibold text-[11px] uppercase tracking-wider border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
                 <tr>
-                  <th className="py-3 px-4">Symbol</th>
-                  <th className="py-3 px-3 text-right">Price</th>
-                  <th className="py-3 px-3 text-right">Change</th>
-                  <th className="py-3 px-3 text-center">RSI (14)</th>
-                  <th className="py-3 px-3 text-center">Diagnostic Signal</th>
-                  <th className="py-3 px-3 text-right">Target Alert</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3.5 px-4">Symbol &amp; Company</th>
+                  <th className="py-3.5 px-4">Sector</th>
+                  <th className="py-3.5 px-4 text-right">Last Price</th>
+                  <th className="py-3.5 px-4 text-right">Change</th>
+                  <th className="py-3.5 px-4 text-right">Signal</th>
+                  <th className="py-3.5 px-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/10">
+              <tbody className="divide-y divide-[#DDD5C9]/50 dark:divide-[#DDD5C9]/15">
                 {watchlistRows.map(row => {
                   const isUp = (row.pct_change || 0) >= 0;
                   return (
                     <tr
                       key={row.symbol}
                       onClick={() => navigate(`/analysis/${row.symbol}`)}
-                      className="hover:bg-bg-elevated/70 cursor-pointer transition-colors"
+                      className="hover:bg-[#E7E0D5]/35 dark:hover:bg-[#252A2C]/40 cursor-pointer transition-colors"
                     >
-                      {/* Symbol */}
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center font-mono font-bold text-xs text-brand-600 dark:text-brand-400">
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-xl bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] flex items-center justify-center font-mono font-bold text-xs flex-shrink-0">
                             {row.symbol.slice(0, 3)}
                           </div>
                           <div>
-                            <span className="font-mono font-bold text-sm text-fg">{row.symbol}</span>
-                            <div className="text-[11px] text-fg-subtle line-clamp-1">{row.company_name}</div>
+                            <div className="font-black font-mono text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1.5">
+                              <span>{row.symbol}</span>
+                              {row.is_shariah && (
+                                <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-[#287A50]/15 text-[#287A50]">
+                                  Islamic
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-[#77736C] dark:text-[#9E988E] truncate max-w-[180px]">
+                              {row.company_name}
+                            </div>
                           </div>
                         </div>
                       </td>
 
-                      {/* Price */}
-                      <td className="py-3 px-3 text-right font-mono font-bold text-sm text-fg">
+                      <td className="py-3.5 px-4 text-xs text-[#77736C] dark:text-[#9E988E]">
+                        {row.sector}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
                         PKR {row.close?.toFixed(2)}
                       </td>
 
-                      {/* Change */}
-                      <td className="py-3 px-3 text-right">
+                      <td className="py-3.5 px-4 text-right">
                         <span
-                          className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded font-mono text-xs font-bold ${
-                            isUp ? 'bg-bull-bg text-bull' : 'bg-bear-bg text-bear'
+                          className={`inline-flex items-center gap-0.5 font-mono text-xs font-bold px-2 py-0.5 rounded-full border ${
+                            isUp
+                              ? 'bg-[#287A50]/12 text-[#287A50] dark:text-[#34A86E] border-[#287A50]/25'
+                              : 'bg-[#C64C4C]/12 text-[#C64C4C] dark:text-[#E05C5C] border-[#C64C4C]/25'
                           }`}
                         >
                           {isUp ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                          <span>{isUp ? '+' : ''}{(row.pct_change || 0).toFixed(2)}%</span>
+                          <span>{isUp ? '+' : ''}{row.pct_change?.toFixed(2)}%</span>
                         </span>
                       </td>
 
-                      {/* RSI */}
-                      <td className="py-3 px-3 text-center font-mono font-bold text-brand-600 dark:text-brand-400">
-                        {row.rsi}
-                      </td>
-
-                      {/* Signal */}
-                      <td className="py-3 px-3 text-center">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bull-bg text-bull border border-bull/20">
+                      <td className="py-3.5 px-4 text-right">
+                        <Badge variant="plum" size="sm">
                           {row.signal}
-                        </span>
+                        </Badge>
                       </td>
 
-                      {/* Target Alert */}
-                      <td className="py-3 px-3 text-right font-mono text-fg-muted">
-                        <span className="flex items-center justify-end gap-1 text-xs">
-                          <Bell className="w-3 h-3 text-amber-500" />
-                          <span>PKR {row.targetPrice?.toFixed(2)}</span>
-                        </span>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="py-3 px-4 text-right" onClick={e => e.stopPropagation()}>
+                      <td className="py-3.5 px-4 text-center">
                         <button
-                          onClick={() => removeSymbol(row.symbol)}
-                          className="p-1.5 rounded-lg border border-border text-fg-subtle hover:text-bear hover:border-bear/40 transition-colors"
+                          onClick={e => {
+                            e.stopPropagation();
+                            removeSymbol(row.symbol);
+                          }}
+                          className="p-1.5 rounded-lg text-[#77736C] hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
                           title="Remove from Watchlist"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </td>
                     </tr>
