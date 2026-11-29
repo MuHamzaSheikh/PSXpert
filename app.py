@@ -120,8 +120,8 @@ def get_market_summary() -> Dict[str, Any]:
                 "company_name": r[1],
                 "sector": r[2],
                 "close": float(r[3]),
-                "pct_change": float(r[4]) if r[4] is not None else 0.0,
-                "volume": int(r[5]) if r[5] else 0
+                "pct_change": float(r[5]) if r[5] is not None else 0.0,
+                "volume": int(r[6]) if r[6] else 0
             }
             if len(gainers) < 5 and item["pct_change"] > 0:
                 gainers.append(item)
