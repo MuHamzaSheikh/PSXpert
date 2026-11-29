@@ -7,6 +7,9 @@ import {
   HMMRegimeResult,
   GAOptimizationResult,
   MultiAgentCommittee,
+  HybridForecastResponse,
+  AIScreenerResponse,
+  GroundedChatResponse,
 } from '@/types';
 import {
   MOCK_MARKET_SUMMARY,
@@ -39,8 +42,8 @@ export const api = {
     return safeFetch<MarketSummary>('/api/market-summary', MOCK_MARKET_SUMMARY);
   },
 
-  // 2. Listed Stocks directory with prices & sectors (All 506 PSX Listed Equities)
-  async getStocks(search?: string, sector?: string, limit: number = 600): Promise<{ data: Company[]; isMock: boolean }> {
+  // 2. Listed Stocks directory with prices & sectors
+  async getStocks(search?: string, sector?: string, limit: number = 100): Promise<{ data: Company[]; isMock: boolean }> {
     const params = new URLSearchParams();
     if (search) params.append('search', search);
     if (sector && sector !== 'ALL') params.append('sector', sector);
@@ -169,6 +172,101 @@ export const api = {
     const mockCopy = JSON.parse(JSON.stringify(MOCK_MULTI_AGENT_COMMITTEE)) as MultiAgentCommittee;
     mockCopy.symbol = symbol.toUpperCase();
     return { data: mockCopy, isMock: true };
+  },
+
+  // 11. Hybrid Meta-Model Technical & Multi-Factor Forecast (Verified 10-session model)
+  async getHybridForecast(symbol: string, horizon: '5d' | '10d' | '20d' = '10d'): Promise<{ data: HybridForecastResponse; isMock: boolean }> {
+    const sym = symbol.toUpperCase();
+    const fallback: HybridForecastResponse = {
+      symbol: sym,
+      horizon,
+      market_data_date: '2026-10-13',
+      predicted_class: 'Neutral',
+      confidence: 0.60,
+      calibrated_probabilities: { bearish: 0.15, neutral: 0.60, bullish: 0.25 },
+      uncalibrated_probabilities: { bearish: 0.15, neutral: 0.60, bullish: 0.25 },
+      model_metadata: {
+        model_version: 'psxpert_hybrid_v1.0_10d',
+        architecture: 'LightGBM + XGBoost + CatBoost + RF -> Calibrated Logistic Regression Meta-Learner',
+        ensemble_consensus: { lgbm_pred: 'Neutral', xgb_pred: 'Neutral', rf_pred: 'Neutral' },
+        feature_count: 90,
+        target: '10-Session Direction (Up / Sideways / Down)',
+      },
+    };
+
+    try {
+      const res = await fetch(`${BASE_URL}/api/hybrid/predict/${sym}?horizon=${horizon}`);
+      if (!res.ok) {
+        return { data: { ...fallback, unavailable: true }, isMock: true };
+      }
+      const data = await res.json();
+      return { data, isMock: false };
+    } catch (err) {
+      console.warn(`Failed to fetch hybrid forecast for ${sym}:`, err);
+      return { data: { ...fallback, unavailable: true }, isMock: true };
+    }
+  },
+
+  // 12. AI Screener with Natural Language Understanding & Grounded Model Ranking
+  async screenStocksAI(query: string, horizon: string = '10d', sector: string = 'ALL', limit: number = 5): Promise<{ data: AIScreenerResponse; isMock: boolean }> {
+    const params = new URLSearchParams();
+    if (query) params.append('query', query);
+    if (horizon) params.append('horizon', horizon);
+    if (sector && sector !== 'ALL') params.append('sector', sector);
+    params.append('limit', limit.toString());
+
+    try {
+      const res = await fetch(`${BASE_URL}/api/hybrid/screener?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        return { data, isMock: false };
+      }
+    } catch (err) {
+      console.warn('AI screener fetch error:', err);
+    }
+
+    // Default mock response
+    return {
+      data: {
+        query,
+        parsed_filter: { horizon, direction: 'Bullish', sector, limit, sort_by: 'p_bullish' },
+        total_matches: 0,
+        results: [],
+      },
+      isMock: true,
+    };
+  },
+
+  // 13. Grounded Chatbot with context injection
+  async askChatbot(payload: {
+    question: string;
+    symbol?: string;
+    horizon?: string;
+    active_filters?: any;
+    ranking_criterion?: string;
+  }): Promise<{ data: GroundedChatResponse; isMock: boolean }> {
+    try {
+      const res = await fetch(`${BASE_URL}/api/hybrid/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return { data, isMock: false };
+      }
+    } catch (err) {
+      console.warn('Chatbot fetch error:', err);
+    }
+
+    return {
+      data: {
+        answer: 'Chatbot service is temporarily unavailable.',
+        provider_status: 'UNAVAILABLE',
+        evidence: [],
+      },
+      isMock: true,
+    };
   },
 };
 

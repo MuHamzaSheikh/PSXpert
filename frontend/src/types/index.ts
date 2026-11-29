@@ -349,3 +349,81 @@ export interface ChatMessage {
   confidence_score?: number;
   disclaimer_required?: boolean;
 }
+
+// Hybrid Meta-Model Prediction & AI Screener Types
+export interface HybridForecastResponse {
+  symbol: string;
+  horizon: '5d' | '10d' | '20d';
+  market_data_date: string;
+  predicted_class: 'Bullish' | 'Neutral' | 'Bearish';
+  confidence: number;
+  calibrated_probabilities: {
+    bearish: number;
+    neutral: number;
+    bullish: number;
+  };
+  uncalibrated_probabilities: {
+    bearish: number;
+    neutral: number;
+    bullish: number;
+  };
+  close?: number;
+  model_metadata?: {
+    model_version: string;
+    architecture: string;
+    ensemble_consensus: {
+      lgbm_pred: string;
+      xgb_pred: string;
+      rf_pred: string;
+    };
+    feature_count: number;
+    target: string;
+  };
+  unavailable?: boolean;
+}
+
+export interface ScreenerMatch {
+  rank: number;
+  symbol: string;
+  company_name: string;
+  sector: string;
+  score: number;
+  p_bullish: number;
+  p_neutral: number;
+  p_bearish: number;
+  predicted_direction: 'Bullish' | 'Neutral' | 'Bearish';
+  date: string;
+  close: number;
+}
+
+export interface AIScreenerResponse {
+  query: string;
+  parsed_filter: {
+    horizon: string;
+    direction: string;
+    sector: string;
+    limit: number;
+    sort_by: string;
+  };
+  total_matches: number;
+  results: ScreenerMatch[];
+}
+
+export interface GroundedChatResponse {
+  answer: string;
+  symbol?: string;
+  horizon?: string;
+  market_data_date?: string;
+  provider_status: 'OPENAI' | 'OFFLINE_GROUNDED' | 'UNAVAILABLE';
+  probabilities?: {
+    bullish: number;
+    neutral: number;
+    bearish: number;
+  };
+  evidence: Array<{
+    source: string;
+    title: string;
+    snippet: string;
+  }>;
+}
+
