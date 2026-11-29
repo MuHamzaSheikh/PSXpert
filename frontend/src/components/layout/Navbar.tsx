@@ -358,11 +358,12 @@ export const Navbar: React.FC = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                     showGreenActive
                       ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white font-bold shadow-sm'
-                  : isDashboardActive
-                    ? 'text-[#252A2B] dark:text-[#F4EFE6] font-semibold bg-[#E7E0D5]/50 dark:bg-[#252A2C]/50'
-                    : 'text-[#252A2B] dark:text-[#F4EFE6] hover:bg-[#E7E0D5]/50'
+                      : isDashboardActive
+                      ? 'text-[#252A2B] dark:text-[#F4EFE6] font-semibold bg-[#E7E0D5]/50 dark:bg-[#252A2C]/50'
+                      : 'text-[#252A2B] dark:text-[#F4EFE6] hover:bg-[#E7E0D5]/50'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
