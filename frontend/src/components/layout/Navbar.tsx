@@ -358,7 +358,8 @@ export const Navbar: React.FC = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                     showGreenActive
                       ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white font-bold shadow-sm'
                       : isDashboardActive
