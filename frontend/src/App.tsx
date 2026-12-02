@@ -19,12 +19,15 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F4EFE6] dark:bg-[#141718]">
+      <div className="min-h-screen flex items-center justify-center bg-bg">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2F7D68] to-[#1F5C4C] flex items-center justify-center text-white animate-pulse shadow-lg shadow-[#2F7D68]/20">
+          <div
+            className="w-10 h-10 rounded-2xl flex items-center justify-center text-white animate-pulse shadow-lg shadow-deep-jade/20"
+            style={{ background: 'linear-gradient(to bottom right, var(--psx-deep-jade), var(--psx-deep-jade-forest))' }}
+          >
             <span className="font-mono font-bold text-sm">PX</span>
           </div>
-          <span className="text-xs text-[#77736C] dark:text-[#9E988E] font-medium">
+          <span className="text-xs text-fg-muted font-medium">
             Verifying secure terminal session...
           </span>
         </div>

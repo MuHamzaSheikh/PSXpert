@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Card } from '@/components/common/Card';
+import { THEME_COLOR_FALLBACKS } from '@/theme/tokens';
 import { Pattern } from '@/types';
 import {
   Sparkles,
@@ -27,9 +28,9 @@ export const PatternSvgVisual: React.FC<{ name: string; type: 'BULLISH' | 'BEARI
   type,
 }) => {
   const norm = name.toUpperCase();
-  const bullColor = '#287A50';
-  const bearColor = '#C64C4C';
-  const neutralColor = '#B88732';
+  const bullColor = THEME_COLOR_FALLBACKS.bull;
+  const bearColor = THEME_COLOR_FALLBACKS.bear;
+  const neutralColor = THEME_COLOR_FALLBACKS.warning;
 
   // 1. Hammer (Small body at top, very long lower shadow)
   if (norm.includes('HAMMER') && !norm.includes('INVERTED')) {
@@ -218,28 +219,29 @@ export const CandlestickPatternsList: React.FC<CandlestickPatternsListProps> = (
   return (
     <Card className="p-5 space-y-4">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-3">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D]">
+          <div className="p-1.5 rounded-xl bg-deep-jade/15 text-primary">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">Candlestick Pattern Recognition Engine</h3>
-            <p className="text-[11px] text-[#77736C] dark:text-[#9E988E]">
+            <h3 className="font-bold text-sm text-fg">Candlestick Pattern Recognition Engine</h3>
+            <p className="text-[11px] text-fg-muted">
               Authentic multi-candle formations detected by PSXpert quantitative engine
             </p>
           </div>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#E7E0D5]/50 dark:bg-[#1C2022]/70 p-1 rounded-full border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/20 text-xs">
+        <div className="psx-tab-track text-xs">
           <button
             onClick={() => setFilter('ALL')}
             className={`px-3 py-1 rounded-full font-semibold transition-all ${
               filter === 'ALL'
-                ? 'bg-gradient-to-r from-[#694E7A] to-[#543B63] text-white shadow-sm'
-                : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
+                ? 'text-white shadow-sm'
+                : 'text-fg-muted hover:text-fg'
             }`}
+            style={filter === 'ALL' ? { background: 'var(--gradient-secondary)' } : undefined}
           >
             All ({patterns.length})
           </button>
@@ -247,9 +249,10 @@ export const CandlestickPatternsList: React.FC<CandlestickPatternsListProps> = (
             onClick={() => setFilter('BULLISH')}
             className={`px-3 py-1 rounded-full font-semibold transition-all ${
               filter === 'BULLISH'
-                ? 'bg-gradient-to-r from-[#287A50] to-[#1F5C4C] text-white shadow-sm'
-                : 'text-[#77736C] hover:text-[#287A50]'
+                ? 'text-white shadow-sm'
+                : 'text-fg-muted hover:text-bull'
             }`}
+            style={filter === 'BULLISH' ? { background: 'var(--gradient-bullish)' } : undefined}
           >
             Bullish ({patterns.filter(p => p.type === 'BULLISH').length})
           </button>
@@ -257,9 +260,10 @@ export const CandlestickPatternsList: React.FC<CandlestickPatternsListProps> = (
             onClick={() => setFilter('BEARISH')}
             className={`px-3 py-1 rounded-full font-semibold transition-all ${
               filter === 'BEARISH'
-                ? 'bg-gradient-to-r from-[#C64C4C] to-[#A03838] text-white shadow-sm'
-                : 'text-[#77736C] hover:text-[#C64C4C]'
+                ? 'text-white shadow-sm'
+                : 'text-fg-muted hover:text-bear'
             }`}
+            style={filter === 'BEARISH' ? { background: 'var(--gradient-bearish)' } : undefined}
           >
             Bearish ({patterns.filter(p => p.type === 'BEARISH').length})
           </button>
@@ -268,8 +272,8 @@ export const CandlestickPatternsList: React.FC<CandlestickPatternsListProps> = (
 
       {/* Pattern Cards List */}
       {filteredPatterns.length === 0 ? (
-        <div className="py-12 text-center text-xs text-[#77736C] dark:text-[#9E988E] space-y-1">
-          <div className="text-base font-semibold text-[#252A2B] dark:text-[#F4EFE6]">No patterns in selected category</div>
+        <div className="py-12 text-center text-xs text-fg-muted space-y-1">
+          <div className="text-base font-semibold text-fg">No patterns in selected category</div>
           <p>Try switching to "All" to inspect other detected formations in this lookback window.</p>
         </div>
       ) : (
@@ -295,26 +299,26 @@ export const CandlestickPatternsList: React.FC<CandlestickPatternsListProps> = (
                 onClick={() => onSelectPattern?.(p.date)}
                 className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 text-xs ${
                   isSelected
-                    ? 'border-[#694E7A] bg-[#694E7A]/10 shadow-sm ring-1 ring-[#694E7A]/30'
-                    : 'border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 hover:bg-[#FFFCF6]'
+                    ? 'border-secondary bg-royal-plum/10 shadow-sm ring-1 ring-royal-plum/30'
+                    : 'border-border bg-[var(--glass-bg-input)] hover:bg-surface'
                 }`}
               >
                 {/* SVG Visual Candlestick Representation */}
-                <div className="p-1 rounded-xl bg-[#E7E0D5]/40 dark:bg-[#1C2022]/60 border border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+                <div className="p-1 rounded-xl bg-bg-subtle border border-divider">
                   <PatternSvgVisual name={p.name} type={p.type} />
                 </div>
 
                 {/* Pattern Information */}
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="font-bold text-[#252A2B] dark:text-[#F4EFE6] text-[13px]">{p.name}</span>
+                    <span className="font-bold text-fg text-[13px]">{p.name}</span>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                      className={`psx-badge text-[10px] px-2 py-0.5 font-bold ${
                         isBull
-                          ? 'bg-[#287A50]/15 text-[#287A50] dark:text-[#34A86E] border-[#287A50]/30'
+                          ? 'psx-badge-bull'
                           : isBear
-                          ? 'bg-[#C64C4C]/15 text-[#C64C4C] dark:text-[#E05C5C] border-[#C64C4C]/30'
-                          : 'bg-[#B88732]/15 text-[#B88732] border-[#B88732]/30'
+                          ? 'psx-badge-bear'
+                          : 'psx-badge-neutral'
                       }`}
                     >
                       {p.type} {isBull ? '▲' : isBear ? '▼' : '●'}
@@ -323,31 +327,31 @@ export const CandlestickPatternsList: React.FC<CandlestickPatternsListProps> = (
 
                   {/* Signal Strength & Date Badges */}
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#77736C] dark:text-[#9E988E]">
-                      <Zap className="w-3 h-3 text-[#B88732]" />
+                    <span className="inline-flex items-center gap-1 font-semibold text-fg-muted">
+                      <Zap className="w-3 h-3 text-warning" />
                       <span>{strengthText}</span>
                     </span>
-                    <span className="text-[#DDD5C9]">•</span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[#77736C] dark:text-[#9E988E]">
+                    <span className="text-border">•</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-fg-muted">
                       <Calendar className="w-3 h-3" />
                       <span>{p.date}</span>
                     </span>
                   </div>
 
                   {/* Plain-English Explanation */}
-                  <p className="text-[#77736C] dark:text-[#9E988E] text-[11px] leading-relaxed line-clamp-2">
+                  <p className="text-fg-muted text-[11px] leading-relaxed line-clamp-2">
                     {p.description || p.signal || 'Reversal pattern indicating potential trend redirection.'}
                   </p>
 
                   {/* Interactive Chart Focus Button */}
                   {onSelectPattern && (
                     <div className="pt-1 flex items-center justify-between text-[11px]">
-                      <span className="text-[#2F7D68] dark:text-[#3DA88D] font-semibold inline-flex items-center gap-1 hover:underline">
+                      <span className="text-primary font-semibold inline-flex items-center gap-1 hover:underline">
                         <Crosshair className="w-3 h-3" />
                         <span>Focus on Chart</span>
                       </span>
                       {isSelected && (
-                        <span className="text-[10px] font-bold text-[#694E7A] dark:text-[#A888BF]">
+                        <span className="text-[10px] font-bold text-secondary">
                           Active Selection
                         </span>
                       )}

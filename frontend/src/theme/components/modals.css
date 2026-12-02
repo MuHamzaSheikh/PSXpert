@@ -1,0 +1,28 @@
+/* ==========================================================================
+   PSXpert Component Styling — Modals & Overlays
+   ========================================================================== */
+
+@layer components {
+  .psx-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    padding: var(--space-4);
+    background: var(--glass-scrim);
+    backdrop-filter: var(--glass-blur-md);
+    -webkit-backdrop-filter: var(--glass-blur-md);
+  }
+
+  .psx-modal-panel {
+    position: relative;
+    width: 100%;
+    background: var(--glass-bg-dropdown);
+    backdrop-filter: var(--glass-blur-modal);
+    -webkit-backdrop-filter: var(--glass-blur-modal);
+    border: var(--glass-border);
+    border-radius: var(--radius-modal);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+  }
+}

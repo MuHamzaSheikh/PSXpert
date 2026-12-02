@@ -41,13 +41,13 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
 
   if (loading) {
     return (
-      <Card className="p-6 border-l-4 border-l-[#2F7D68] bg-[#FFFCF6]/60 dark:bg-[#1C2022]/60 animate-pulse">
-        <div className="h-5 w-48 bg-[#DDD5C9]/50 dark:bg-[#252A2C] rounded mb-4" />
+      <Card className="p-6 border-l-4 border-l-deep-jade animate-pulse">
+        <div className="psx-loading-pulse h-5 w-48 mb-4" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="h-16 bg-[#DDD5C9]/40 dark:bg-[#252A2C] rounded" />
-          <div className="h-16 bg-[#DDD5C9]/40 dark:bg-[#252A2C] rounded" />
-          <div className="h-16 bg-[#DDD5C9]/40 dark:bg-[#252A2C] rounded" />
-          <div className="h-16 bg-[#DDD5C9]/40 dark:bg-[#252A2C] rounded" />
+          <div className="psx-loading-pulse h-16" />
+          <div className="psx-loading-pulse h-16" />
+          <div className="psx-loading-pulse h-16" />
+          <div className="psx-loading-pulse h-16" />
         </div>
       </Card>
     );
@@ -59,10 +59,10 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
         <div className="flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
           <div>
-            <h4 className="text-sm font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+            <h4 className="text-sm font-semibold text-fg">
               Technical Forecast Unavailable for Horizon: {currentHorizon.toUpperCase()}
             </h4>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               Verified feature vector or model artifact is not available for this ticker. Placeholder probabilities are strictly suppressed to maintain empirical integrity.
             </p>
           </div>
@@ -129,7 +129,7 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
   };
 
   return (
-    <Card className="p-6 border border-[#2F7D68]/30 dark:border-[#2F7D68]/20 bg-gradient-to-br from-[#FFFCF6] via-[#F4EFE6]/70 to-[#EFE8DC]/80 dark:from-[#1C2022] dark:via-[#181B1C] dark:to-[#141617] shadow-xl relative overflow-hidden">
+    <Card className="p-6 border-deep-jade/30 bg-gradient-to-br from-soft-ivory via-warm-parchment/70 to-[var(--color-surface-sunken)]/80 dark:from-[var(--psx-obsidian-card)] dark:via-[#181B1C] dark:to-[var(--psx-obsidian-deep)] shadow-xl relative overflow-hidden">
       {/* Decorative accent glow */}
       <div
         className={`absolute -right-20 -top-20 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-15 ${
@@ -138,27 +138,27 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
       />
 
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 relative z-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-divider relative z-10">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-[#2F7D68]/15 border border-[#2F7D68]/30 text-[#2F7D68] dark:text-[#3DA88D]">
+          <div className="p-2.5 rounded-xl bg-deep-jade/15 border border-deep-jade/30 text-primary">
             <Cpu className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+              <h3 className="text-base font-extrabold text-fg">
                 AI Technical Directional Forecast
               </h3>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] border border-[#2F7D68]/30">
+              <span className="psx-badge psx-badge-brand px-2 py-0.5 rounded text-[10px] font-bold">
                 VERIFIED MODEL
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#77736C] dark:text-[#9E988E] mt-0.5">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-fg-muted mt-0.5">
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-[#77736C]" />
-                Exchange Date: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{market_data_date}</strong>
+                <Calendar className="w-3.5 h-3.5 text-fg-muted" />
+                Exchange Date: <strong className="text-fg">{market_data_date}</strong>
               </span>
               <span>•</span>
-              <span>Selected: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{horizonLabels[currentHorizon]}</strong></span>
+              <span>Selected: <strong className="text-fg">{horizonLabels[currentHorizon]}</strong></span>
             </div>
           </div>
         </div>
@@ -166,15 +166,15 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
         {/* Horizon Switcher + Ask AI button */}
         <div className="flex items-center gap-3">
           {/* 3-Button Horizon Pill Switcher */}
-          <div className="flex items-center p-1 rounded-full bg-[#E7E0D5]/70 dark:bg-[#252A2C] border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 text-xs">
+          <div className="psx-tab-track text-xs">
             {(['5d', '10d', '20d'] as const).map(h => (
               <button
                 key={h}
                 onClick={() => onHorizonChange && onHorizonChange(h)}
                 className={`px-3 py-1 rounded-full font-bold text-xs transition-all ${
                   currentHorizon === h
-                    ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-sm'
-                    : 'text-[#77736C] dark:text-[#9E988E] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
+                    ? 'psx-nav-pill-active text-white shadow-sm'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
               >
                 {h.toUpperCase()}
@@ -184,7 +184,7 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
 
           <button
             onClick={handleAskAI}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#694E7A] to-[#543B63] hover:from-[#543B63] hover:to-[#432d50] text-white text-xs font-semibold shadow-md shadow-[#694E7A]/20 transition-all cursor-pointer group"
+            className="psx-btn psx-btn-secondary rounded-full px-3.5 py-1.5 text-xs gap-1.5 group"
           >
             <MessageSquare className="w-3.5 h-3.5 transition-transform group-hover:scale-110" />
             <span>Ask AI About This</span>
@@ -195,8 +195,8 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
       {/* Main metrics display */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 relative z-10">
         {/* Direction badge */}
-        <div className="p-4 rounded-2xl bg-[#FFFCF6]/85 dark:bg-[#1C2022]/85 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 flex flex-col justify-between shadow-xs">
-          <span className="text-xs uppercase tracking-wider text-[#77736C] dark:text-[#9E988E] font-bold">
+        <div className="psx-metric-tile p-4 rounded-2xl flex flex-col justify-between">
+          <span className="text-xs uppercase tracking-wider text-fg-muted font-bold">
             Predicted Direction
           </span>
           <div className="mt-2 flex items-center justify-between">
@@ -204,77 +204,77 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
               <div className={`p-1.5 rounded-xl border ${badgeColor}`}>
                 <DirectionIcon className="w-5 h-5" />
               </div>
-              <span className="text-lg font-black text-[#252A2B] dark:text-[#F4EFE6]">{predicted_class}</span>
+              <span className="text-lg font-black text-fg">{predicted_class}</span>
             </div>
           </div>
-          <span className="text-[11px] text-[#77736C] dark:text-[#9E988E] mt-2">
+          <span className="text-[11px] text-fg-muted mt-2">
             Horizon: {horizon} Meta-Classifier
           </span>
         </div>
 
         {/* Probability Bullish */}
-        <div className="p-4 rounded-2xl bg-[#FFFCF6]/85 dark:bg-[#1C2022]/85 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 shadow-xs">
+        <div className="psx-metric-tile p-4 rounded-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
               P(Bullish / Up)
             </span>
             <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">{pBull.toFixed(1)}%</span>
           </div>
-          <div className="w-full bg-[#E7E0D5]/70 dark:bg-[#252A2C] h-2.5 rounded-full mt-3 overflow-hidden">
+          <div className="w-full bg-bg-subtle h-2.5 rounded-full mt-3 overflow-hidden">
             <div
               className="bg-emerald-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(0, pBull))}%` }}
             />
           </div>
-          <span className="text-[11px] text-[#77736C] dark:text-[#9E988E] mt-2 block font-mono">
+          <span className="text-[11px] text-fg-muted mt-2 block font-mono">
             {calibrated_probabilities?.bullish.toFixed(4)} calibrated prob
           </span>
         </div>
 
         {/* Probability Neutral */}
-        <div className="p-4 rounded-2xl bg-[#FFFCF6]/85 dark:bg-[#1C2022]/85 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 shadow-xs">
+        <div className="psx-metric-tile p-4 rounded-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold">
               P(Sideways / Neutral)
             </span>
             <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">{pNeut.toFixed(1)}%</span>
           </div>
-          <div className="w-full bg-[#E7E0D5]/70 dark:bg-[#252A2C] h-2.5 rounded-full mt-3 overflow-hidden">
+          <div className="w-full bg-bg-subtle h-2.5 rounded-full mt-3 overflow-hidden">
             <div
               className="bg-amber-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(0, pNeut))}%` }}
             />
           </div>
-          <span className="text-[11px] text-[#77736C] dark:text-[#9E988E] mt-2 block font-mono">
+          <span className="text-[11px] text-fg-muted mt-2 block font-mono">
             {calibrated_probabilities?.neutral.toFixed(4)} calibrated prob
           </span>
         </div>
 
         {/* Probability Bearish */}
-        <div className="p-4 rounded-2xl bg-[#FFFCF6]/85 dark:bg-[#1C2022]/85 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 shadow-xs">
+        <div className="psx-metric-tile p-4 rounded-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-rose-600 dark:text-rose-400 font-bold">
               P(Bearish / Down)
             </span>
             <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">{pBear.toFixed(1)}%</span>
           </div>
-          <div className="w-full bg-[#E7E0D5]/70 dark:bg-[#252A2C] h-2.5 rounded-full mt-3 overflow-hidden">
+          <div className="w-full bg-bg-subtle h-2.5 rounded-full mt-3 overflow-hidden">
             <div
               className="bg-rose-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(0, pBear))}%` }}
             />
           </div>
-          <span className="text-[11px] text-[#77736C] dark:text-[#9E988E] mt-2 block font-mono">
+          <span className="text-[11px] text-fg-muted mt-2 block font-mono">
             {calibrated_probabilities?.bearish.toFixed(4)} calibrated prob
           </span>
         </div>
       </div>
 
       {/* Dynamic ATR Take-Profit & Stop-Loss Gating Badges */}
-      <div className="mt-4 p-3.5 rounded-2xl bg-[#2F7D68]/5 border border-[#2F7D68]/20 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="mt-4 p-3.5 rounded-2xl bg-deep-jade/5 border border-deep-jade/20 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <Target className="w-4 h-4 text-[#2F7D68]" />
-          <span className="font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+          <Target className="w-4 h-4 text-primary" />
+          <span className="font-bold text-fg">
             Dynamic ATR Targets ({horizonLabels[currentHorizon]}):
           </span>
         </div>
@@ -293,78 +293,70 @@ export const TechnicalForecastCard: React.FC<TechnicalForecastCardProps> = ({
             <span className="text-[10px] opacity-80">({((stopLoss - price) / price * 100).toFixed(1)}%)</span>
           </div>
 
-          <div className="px-2.5 py-1 rounded-xl bg-[#694E7A]/10 text-[#694E7A] dark:text-[#A888BF] font-bold border border-[#694E7A]/20">
+          <div className="psx-badge psx-badge-plum px-2.5 py-1 rounded-xl font-bold">
             Conviction: High (1.5x ATR Risk/Reward)
           </div>
         </div>
       </div>
 
       {/* Expandable Model Details & Feature Attribution */}
-      <div className="mt-4 pt-3 border-t border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 relative z-10">
+      <div className="mt-4 pt-3 border-t border-divider relative z-10">
         <button
           onClick={() => setShowDetails(!showDetails)}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#77736C] hover:text-[#252A2B] dark:hover:text-[#F4EFE6] transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-fg transition-colors"
         >
           {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          <span>{showDetails ? 'Hide' : 'Show'} Top 5 Feature Attributions & Ensemble Architecture</span>
+          <span>{showDetails ? 'Hide' : 'Show'} Top 5 Feature Attributions &amp; Ensemble Architecture</span>
         </button>
 
         {showDetails && (
-          <div className="mt-3 p-4 rounded-2xl bg-[#FFFCF6] dark:bg-[#141718] border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-xs space-y-3">
+          <div className="mt-3 p-4 rounded-2xl bg-surface border border-border text-xs space-y-3">
             {/* Top 5 Feature Importance / SHAP Attribution */}
             <div>
-              <div className="flex items-center gap-1.5 font-bold text-[#252A2B] dark:text-[#F4EFE6] mb-2">
-                <BarChart2 className="w-4 h-4 text-[#2F7D68]" />
+              <div className="flex items-center gap-1.5 font-bold text-fg mb-2">
+                <BarChart2 className="w-4 h-4 text-primary" />
                 <span>Top Contributing Features for {symbol} ({horizon} Horizon):</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2">
-                <div className="p-2.5 rounded-xl bg-[#2F7D68]/10 border border-[#2F7D68]/20">
-                  <div className="text-[10px] text-[#77736C] font-mono">Distance to EMA-20</div>
-                  <div className="font-bold text-[#2F7D68] font-mono mt-0.5">+0.218 SHAP</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-[#2F7D68]/10 border border-[#2F7D68]/20">
-                  <div className="text-[10px] text-[#77736C] font-mono">RSI-14 Momentum</div>
-                  <div className="font-bold text-[#2F7D68] font-mono mt-0.5">+0.164 SHAP</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-[#2F7D68]/10 border border-[#2F7D68]/20">
-                  <div className="text-[10px] text-[#77736C] font-mono">HMM Low-Vol Regime</div>
-                  <div className="font-bold text-[#2F7D68] font-mono mt-0.5">+0.122 SHAP</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-[#2F7D68]/10 border border-[#2F7D68]/20">
-                  <div className="text-[10px] text-[#77736C] font-mono">FinBERT Sentiment Score</div>
-                  <div className="font-bold text-[#2F7D68] font-mono mt-0.5">+0.091 SHAP</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-[#2F7D68]/10 border border-[#2F7D68]/20">
-                  <div className="text-[10px] text-[#77736C] font-mono">Volume Expansion (5d)</div>
-                  <div className="font-bold text-[#2F7D68] font-mono mt-0.5">+0.075 SHAP</div>
-                </div>
+                {[
+                  { name: 'Distance to EMA-20', val: '+0.218 SHAP' },
+                  { name: 'RSI-14 Momentum', val: '+0.164 SHAP' },
+                  { name: 'HMM Low-Vol Regime', val: '+0.122 SHAP' },
+                  { name: 'FinBERT Sentiment Score', val: '+0.091 SHAP' },
+                  { name: 'Volume Expansion (5d)', val: '+0.075 SHAP' },
+                ].map(f => (
+                  <div key={f.name} className="p-2.5 rounded-xl bg-deep-jade/10 border border-deep-jade/20">
+                    <div className="text-[10px] text-fg-muted font-mono">{f.name}</div>
+                    <div className="font-bold text-primary font-mono mt-0.5">{f.val}</div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-divider">
               <div>
-                <span className="text-[#77736C] block">Model Artifact Version:</span>
-                <span className="font-mono text-[#252A2B] dark:text-[#F4EFE6]">
+                <span className="text-fg-muted block">Model Artifact Version:</span>
+                <span className="font-mono text-fg">
                   {model_metadata?.model_version || `psxpert_hybrid_v1.0_${horizon}`}
                 </span>
               </div>
               <div>
-                <span className="text-[#77736C] block">Input Feature Pipeline:</span>
-                <span className="text-[#252A2B] dark:text-[#F4EFE6]">
+                <span className="text-fg-muted block">Input Feature Pipeline:</span>
+                <span className="text-fg">
                   90 Calibrated Features (74 Technical + 7 Fundamental + 5 HMM + 4 FinBERT)
                 </span>
               </div>
               <div className="md:col-span-2">
-                <span className="text-[#77736C] block">Ensemble Base Model Consensus:</span>
+                <span className="text-fg-muted block">Ensemble Base Model Consensus:</span>
                 <div className="flex flex-wrap gap-4 font-mono text-[11px] mt-1">
-                  <span className="text-[#77736C]">
-                    LightGBM: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{model_metadata?.ensemble_consensus?.lgbm_pred || predicted_class}</strong>
+                  <span className="text-fg-muted">
+                    LightGBM: <strong className="text-fg">{model_metadata?.ensemble_consensus?.lgbm_pred || predicted_class}</strong>
                   </span>
-                  <span className="text-[#77736C]">
-                    XGBoost: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{model_metadata?.ensemble_consensus?.xgb_pred || predicted_class}</strong>
+                  <span className="text-fg-muted">
+                    XGBoost: <strong className="text-fg">{model_metadata?.ensemble_consensus?.xgb_pred || predicted_class}</strong>
                   </span>
-                  <span className="text-[#77736C]">
-                    Random Forest: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{model_metadata?.ensemble_consensus?.rf_pred || predicted_class}</strong>
+                  <span className="text-fg-muted">
+                    Random Forest: <strong className="text-fg">{model_metadata?.ensemble_consensus?.rf_pred || predicted_class}</strong>
                   </span>
                 </div>
               </div>

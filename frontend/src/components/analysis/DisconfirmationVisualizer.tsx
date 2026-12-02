@@ -121,7 +121,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
         className={`p-3.5 rounded-2xl border ${style.bg} ${style.border} flex items-start justify-between gap-3 shadow-xs`}
       >
         <div className="flex items-start gap-2.5">
-          <div className={`p-2 rounded-xl bg-white/80 dark:bg-[#141617]/80 ${style.text} shadow-xs`}>
+          <div className={`p-2 rounded-xl bg-surface/80 ${style.text} shadow-xs`}>
             <VerdictIcon className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div className="space-y-0.5">
@@ -133,7 +133,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
                 Real Historical Backtest
               </Badge>
             </div>
-            <p className="text-[11px] text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-[11px] text-fg-muted leading-relaxed">
               Tested against 5-year PSX exchange price history. Target horizon: {data.target_horizon || '5 Years'}. Initial bias: {data.initial_prediction || 'Bullish'}.
             </p>
           </div>
@@ -143,39 +143,39 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
       {/* 2. Current Regime & Technical Anchors */}
       {data.current_market_regime && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="p-2.5 rounded-xl bg-white/70 dark:bg-[#141617]/70 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
-            <span className="text-[10px] text-[#77736C] dark:text-[#9E988E] uppercase font-bold tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-[var(--glass-bg-card)] border border-divider">
+            <span className="text-[10px] text-fg-muted uppercase font-bold tracking-wider block">
               Market Regime
             </span>
-            <span className="font-mono font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1 mt-0.5">
-              <Activity className="w-3.5 h-3.5 text-[#2F7D68]" />
+            <span className="font-mono font-bold text-xs text-fg flex items-center gap-1 mt-0.5">
+              <Activity className="w-3.5 h-3.5 text-primary" />
               {regime} ({data.current_market_regime.trend_strength})
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white/70 dark:bg-[#141617]/70 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
-            <span className="text-[10px] text-[#77736C] dark:text-[#9E988E] uppercase font-bold tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-[var(--glass-bg-card)] border border-divider">
+            <span className="text-[10px] text-fg-muted uppercase font-bold tracking-wider block">
               RSI (14) Momentum
             </span>
-            <span className="font-mono font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6] block mt-0.5">
+            <span className="font-mono font-bold text-xs text-fg block mt-0.5">
               {data.current_market_regime.rsi_14.toFixed(1)} / 100
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white/70 dark:bg-[#141617]/70 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
-            <span className="text-[10px] text-[#77736C] dark:text-[#9E988E] uppercase font-bold tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-[var(--glass-bg-card)] border border-divider">
+            <span className="text-[10px] text-fg-muted uppercase font-bold tracking-wider block">
               Annualized Volatility
             </span>
-            <span className="font-mono font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6] block mt-0.5">
+            <span className="font-mono font-bold text-xs text-fg block mt-0.5">
               {data.current_market_regime.annualized_volatility_pct.toFixed(1)}%
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white/70 dark:bg-[#141617]/70 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
-            <span className="text-[10px] text-[#77736C] dark:text-[#9E988E] uppercase font-bold tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-[var(--glass-bg-card)] border border-divider">
+            <span className="text-[10px] text-fg-muted uppercase font-bold tracking-wider block">
               Last Close vs SMA200
             </span>
-            <span className="font-mono font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6] block mt-0.5">
+            <span className="font-mono font-bold text-xs text-fg block mt-0.5">
               PKR {data.current_market_regime.last_close.toFixed(1)} ({data.current_market_regime.last_close > data.current_market_regime.sma_200 ? 'Above' : 'Below'})
             </span>
           </div>
@@ -184,30 +184,30 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
 
       {/* 3. Forward Performance Metrics Comparison Bar */}
       {fwd && (
-        <div className="p-3 rounded-2xl bg-white/60 dark:bg-[#141617]/60 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+        <div className="p-3 rounded-2xl bg-[var(--glass-bg-subtle)] border border-border space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-fg">
             <span>Empirical Forward Returns Across Matched Analogs:</span>
-            <span className="font-mono text-[#2F7D68]">Win Rate: {fwd.win_rate_positive_after_1y_pct}% Positive</span>
+            <span className="font-mono text-primary">Win Rate: {fwd.win_rate_positive_after_1y_pct}% Positive</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-2 rounded-xl bg-[#F4EFE6]/70 dark:bg-[#1C2022]/70 border border-[#DDD5C9]/50 dark:border-[#DDD5C9]/10">
-              <span className="text-[10px] text-[#77736C] block">Avg 3-Month</span>
-              <span className={`font-mono font-extrabold text-xs ${fwd.avg_forward_return_3m_pct >= 0 ? 'text-[#287A50]' : 'text-[#C64C4C]'}`}>
+            <div className="p-2 rounded-xl bg-bg/70 border border-divider">
+              <span className="text-[10px] text-fg-muted block">Avg 3-Month</span>
+              <span className={`font-mono font-extrabold text-xs ${fwd.avg_forward_return_3m_pct >= 0 ? 'text-bull' : 'text-bear'}`}>
                 {fwd.avg_forward_return_3m_pct >= 0 ? '+' : ''}{fwd.avg_forward_return_3m_pct.toFixed(1)}%
               </span>
             </div>
 
-            <div className="p-2 rounded-xl bg-[#F4EFE6]/70 dark:bg-[#1C2022]/70 border border-[#DDD5C9]/50 dark:border-[#DDD5C9]/10">
-              <span className="text-[10px] text-[#77736C] block">Avg 12-Month</span>
-              <span className={`font-mono font-extrabold text-xs ${fwd.avg_forward_return_12m_pct >= 0 ? 'text-[#287A50]' : 'text-[#C64C4C]'}`}>
+            <div className="p-2 rounded-xl bg-bg/70 border border-divider">
+              <span className="text-[10px] text-fg-muted block">Avg 12-Month</span>
+              <span className={`font-mono font-extrabold text-xs ${fwd.avg_forward_return_12m_pct >= 0 ? 'text-bull' : 'text-bear'}`}>
                 {fwd.avg_forward_return_12m_pct >= 0 ? '+' : ''}{fwd.avg_forward_return_12m_pct.toFixed(1)}%
               </span>
             </div>
 
-            <div className="p-2 rounded-xl bg-[#F4EFE6]/70 dark:bg-[#1C2022]/70 border border-[#DDD5C9]/50 dark:border-[#DDD5C9]/10">
-              <span className="text-[10px] text-[#77736C] block">Max Historical Drawdown</span>
-              <span className="font-mono font-extrabold text-xs text-[#C64C4C]">
+            <div className="p-2 rounded-xl bg-bg/70 border border-divider">
+              <span className="text-[10px] text-fg-muted block">Max Historical Drawdown</span>
+              <span className="font-mono font-extrabold text-xs text-bear">
                 {fwd.worst_case_drawdown_pct.toFixed(1)}%
               </span>
             </div>
@@ -217,7 +217,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
 
       {/* 4. Top 3 Historical Analogs Visual Cards */}
       <div className="space-y-2">
-        <span className="font-bold text-[11px] uppercase tracking-wider text-[#77736C] dark:text-[#9E988E] block">
+        <span className="font-bold text-[11px] uppercase tracking-wider text-fg-muted block">
           Top 3 Historical Market Analogs (Genuine PSX Data):
         </span>
 
@@ -230,15 +230,15 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
             return (
               <div
                 key={p.reference_date || idx}
-                className="p-3 rounded-2xl bg-[#FFFCF6]/90 dark:bg-[#1C2022]/90 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 shadow-xs hover:border-[#2F7D68]/50 transition-all"
+                className="p-3 rounded-2xl bg-[var(--glass-bg-elevated)] border border-border shadow-xs hover:border-deep-jade/50 transition-all"
               >
-                <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#DDD5C9]/50 dark:border-[#DDD5C9]/10">
+                <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-divider">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] flex items-center justify-center font-mono font-extrabold text-[10px]">
+                    <span className="w-5 h-5 rounded-full bg-deep-jade/15 text-primary flex items-center justify-center font-mono font-extrabold text-[10px]">
                       #{p.rank || idx + 1}
                     </span>
-                    <span className="font-mono font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-[#77736C]" />
+                    <span className="font-mono font-bold text-xs text-fg flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-fg-muted" />
                       {p.reference_date}
                     </span>
                     <Badge variant="subtle" size="sm">
@@ -247,8 +247,8 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[#77736C]">Similarity:</span>
-                    <span className="font-mono font-extrabold text-xs text-[#2F7D68]">
+                    <span className="text-[10px] text-fg-muted">Similarity:</span>
+                    <span className="font-mono font-extrabold text-xs text-primary">
                       {p.similarity_score.toFixed(1)}%
                     </span>
                   </div>
@@ -256,49 +256,49 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
 
                 <div className="grid grid-cols-4 gap-2 pt-2 text-[11px]">
                   <div>
-                    <span className="text-[10px] text-[#77736C] block">Ref Price</span>
-                    <span className="font-mono font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+                    <span className="text-[10px] text-fg-muted block">Ref Price</span>
+                    <span className="font-mono font-semibold text-fg">
                       PKR {p.reference_price_pkr?.toFixed(2)}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-[#77736C] block">+3M Trajectory</span>
-                    <span className={`font-mono font-bold flex items-center gap-0.5 ${ret3m >= 0 ? 'text-[#287A50]' : 'text-[#C64C4C]'}`}>
+                    <span className="text-[10px] text-fg-muted block">+3M Trajectory</span>
+                    <span className={`font-mono font-bold flex items-center gap-0.5 ${ret3m >= 0 ? 'text-bull' : 'text-bear'}`}>
                       {ret3m >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                       {ret3m >= 0 ? '+' : ''}{ret3m.toFixed(1)}%
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-[#77736C] block">+12M Trajectory</span>
-                    <span className={`font-mono font-bold flex items-center gap-0.5 ${ret12m >= 0 ? 'text-[#287A50]' : 'text-[#C64C4C]'}`}>
+                    <span className="text-[10px] text-fg-muted block">+12M Trajectory</span>
+                    <span className={`font-mono font-bold flex items-center gap-0.5 ${ret12m >= 0 ? 'text-bull' : 'text-bear'}`}>
                       {ret12m >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                       {ret12m >= 0 ? '+' : ''}{ret12m.toFixed(1)}%
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] text-[#77736C] block">Max Drawdown</span>
-                    <span className="font-mono font-bold text-[#C64C4C]">
+                    <span className="text-[10px] text-fg-muted block">Max Drawdown</span>
+                    <span className="font-mono font-bold text-bear">
                       {dd.toFixed(1)}%
                     </span>
                   </div>
                 </div>
 
                 {/* Return trajectory graphical bar */}
-                <div className="mt-2.5 pt-1.5 border-t border-[#DDD5C9]/30 dark:border-[#DDD5C9]/10">
-                  <div className="flex items-center justify-between text-[10px] text-[#77736C] mb-1">
+                <div className="mt-2.5 pt-1.5 border-t border-divider">
+                  <div className="flex items-center justify-between text-[10px] text-fg-muted mb-1">
                     <span>Performance Trajectory (Base &rarr; +3M &rarr; +12M):</span>
                     <span className="font-mono">{p.outcome_summary || 'Historical Scenario Window'}</span>
                   </div>
-                  <div className="h-1.5 w-full bg-[#E7E0D5]/60 dark:bg-[#252A2C] rounded-full overflow-hidden flex">
+                  <div className="h-1.5 w-full bg-bg-subtle rounded-full overflow-hidden flex">
                     <div
                       className={`h-full ${ret3m >= 0 ? 'bg-emerald-500' : 'bg-rose-500'}`}
                       style={{ width: `${Math.min(Math.abs(ret3m), 50)}%` }}
                     />
                     <div
-                      className={`h-full ${ret12m >= 0 ? 'bg-[#2F7D68]' : 'bg-red-600'}`}
+                      className={`h-full ${ret12m >= 0 ? 'bg-deep-jade' : 'bg-red-600'}`}
                       style={{ width: `${Math.min(Math.abs(ret12m), 50)}%` }}
                     />
                   </div>
@@ -318,7 +318,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
               <ShieldCheck className="w-3.5 h-3.5" />
               Empirical Supporting Tailwinds
             </span>
-            <ul className="space-y-1 text-[11px] text-[#252A2B] dark:text-[#F4EFE6]">
+            <ul className="space-y-1 text-[11px] text-fg">
               {data.disconfirmation_findings.supporting_evidence?.length > 0 ? (
                 data.disconfirmation_findings.supporting_evidence.map((s, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
@@ -327,7 +327,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
                   </li>
                 ))
               ) : (
-                <li className="text-[#77736C] italic">No strong empirical tailwinds detected under matched regime.</li>
+                <li className="text-fg-muted italic">No strong empirical tailwinds detected under matched regime.</li>
               )}
             </ul>
           </div>
@@ -338,7 +338,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
               <ShieldAlert className="w-3.5 h-3.5" />
               Contradicting / Historical Downside Risks
             </span>
-            <ul className="space-y-1 text-[11px] text-[#252A2B] dark:text-[#F4EFE6]">
+            <ul className="space-y-1 text-[11px] text-fg">
               {data.disconfirmation_findings.contradicting_evidence?.length > 0 ? (
                 data.disconfirmation_findings.contradicting_evidence.map((c, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
@@ -347,7 +347,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
                   </li>
                 ))
               ) : (
-                <li className="text-[#77736C] italic">No immediate empirical contradictions observed.</li>
+                <li className="text-fg-muted italic">No immediate empirical contradictions observed.</li>
               )}
             </ul>
           </div>
@@ -361,7 +361,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
             <AlertTriangle className="w-3.5 h-3.5" />
             Structural Regime Divergences
           </span>
-          <ul className="space-y-0.5 text-[11px] text-[#252A2B] dark:text-[#F4EFE6]">
+          <ul className="space-y-0.5 text-[11px] text-fg">
             {data.disconfirmation_findings.regime_divergences.map((d, idx) => (
               <li key={idx} className="flex items-start gap-1.5">
                 <span className="text-amber-600 font-bold">⚠️</span>
@@ -374,7 +374,7 @@ export const DisconfirmationVisualizer: React.FC<DisconfirmationVisualizerProps>
 
       {/* 7. Bottom Disclaimer */}
       {data.disclaimer && (
-        <div className="text-[10px] text-[#77736C] dark:text-[#9E988E] italic px-1">
+        <div className="text-[10px] text-fg-muted italic px-1">
           🛡️ {data.disclaimer}
         </div>
       )}

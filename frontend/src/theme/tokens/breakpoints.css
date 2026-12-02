@@ -1,0 +1,16 @@
+/* ==========================================================================
+   PSXpert Design System — Breakpoints Reference
+   Mirrors Tailwind CSS v4 viewport breakpoints & container query thresholds
+   ========================================================================== */
+
+:root {
+  --bp-sm: 640px;    /* Mobile landscape / large phone */
+  --bp-md: 768px;    /* Tablet portrait */
+  --bp-lg: 1024px;   /* Desktop workspace / 12-col split */
+  --bp-xl: 1280px;   /* Max content container width (max-w-7xl) */
+  --bp-2xl: 1536px;  /* Wide trading monitors */
+
+  /* Component-level container query thresholds (used by @container cards) */
+  --cq-gauge-split: 32rem;         /* @lg inside FearGreedGauge */
+  --cq-announcements-split: 34rem; /* @min-[34rem] inside AnnouncementsCard */
+}

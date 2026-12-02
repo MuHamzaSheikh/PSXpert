@@ -44,17 +44,18 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
   return (
     <Card className="p-5 flex flex-col justify-between">
       {/* Table Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-4 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-divider pb-4 mb-4">
         {/* Pill Tabs: Most Active / Gainers / Losers */}
-        <div className="flex items-center gap-1 bg-[#E7E0D5]/50 dark:bg-[#252A2C] p-1 rounded-full border border-[#DDD5C9]/60 self-start">
+        <div className="psx-tab-track self-start">
           <button
             type="button"
             onClick={() => setActiveTab('active')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'active'
-                ? 'bg-gradient-to-r from-[#694E7A] to-[#543B63] text-white shadow-sm'
-                : 'text-[#77736C] hover:text-[#252A2B]'
+                ? 'text-white shadow-sm'
+                : 'text-fg-muted hover:text-fg'
             }`}
+            style={activeTab === 'active' ? { background: 'var(--gradient-secondary)' } : undefined}
           >
             <Flame className="w-3.5 h-3.5" />
             <span>Most Active</span>
@@ -65,7 +66,7 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'gainers'
                 ? 'bg-[#287A50] text-white shadow-sm'
-                : 'text-[#77736C] hover:text-[#252A2B]'
+                : 'text-fg-muted hover:text-fg'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -76,8 +77,8 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
             onClick={() => setActiveTab('losers')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'losers'
-                ? 'bg-[#C64C4C] text-white shadow-sm'
-                : 'text-[#77736C] hover:text-[#252A2B]'
+                ? 'bg-bear text-white shadow-sm'
+                : 'text-fg-muted hover:text-fg'
             }`}
           >
             <TrendingDown className="w-3.5 h-3.5" />
@@ -94,8 +95,8 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
               onClick={() => setFilter(f)}
               className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
                 filter === f
-                  ? 'border-[#2F7D68] bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D]'
-                  : 'border-[#DDD5C9] bg-[#FFFCF6]/80 text-[#77736C] hover:text-[#252A2B]'
+                  ? 'border-deep-jade bg-deep-jade/15 text-primary'
+                  : 'border-border bg-[var(--glass-bg-input)] text-fg-muted hover:text-fg'
               }`}
             >
               {f === 'kse100' ? 'KSE 100' : f === 'all' ? 'All PSX (506)' : 'Islamic'}
@@ -106,23 +107,23 @@ export const MarketMoversTable: React.FC<MarketMoversTableProps> = ({ stocks = [
 
       {/* Responsive Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
+        <table className="psx-table">
           <thead>
-            <tr className="border-b border-border bg-bg-elevated/40 text-fg-subtle text-[11px] font-semibold uppercase tracking-wider">
+            <tr className="psx-table-head">
               <th className="py-3 px-3 sm:px-4 text-left w-1/2 sm:w-5/12">Symbol &amp; Company</th>
               <th className="py-3 px-3 sm:px-4 text-right w-1/4 sm:w-2/12">Price (PKR)</th>
               <th className="py-3 px-3 sm:px-4 text-right w-1/4 sm:w-2/12">Change (%)</th>
               <th className="py-3 px-3 sm:px-4 text-right hidden sm:table-cell sm:w-3/12">Traded Volume</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/40">
+          <tbody>
             {displayedStocks.map(stock => {
               const isBull = (stock.pct_change || 0) >= 0;
               return (
                 <tr
                   key={stock.symbol}
                   onClick={() => navigate(`/analysis/${stock.symbol}`)}
-                  className="group hover:bg-bg-elevated/70 cursor-pointer transition-colors"
+                  className="psx-table-row group cursor-pointer"
                 >
                   {/* Stock Symbol & Company Badge */}
                   <td className="py-3 px-3 sm:px-4 text-left">

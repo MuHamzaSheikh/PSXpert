@@ -72,23 +72,26 @@ export const WelcomeLandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4EFE6] dark:bg-[#141718] text-[#252A2B] dark:text-[#F4EFE6] flex flex-col justify-between selection:bg-[#2F7D68]/20 relative overflow-hidden">
+    <div className="min-h-screen bg-bg text-fg flex flex-col justify-between selection:bg-deep-jade/20 relative overflow-hidden">
       {/* Background ambient radial glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-gradient-to-b from-[#2F7D68]/15 via-[#694E7A]/10 to-transparent blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-gradient-to-b from-deep-jade/15 via-royal-plum/10 to-transparent blur-3xl pointer-events-none -z-10" />
 
       {/* Top Welcome Landing Header */}
-      <header className="sticky top-0 z-40 w-full bg-[#F4EFE6]/80 dark:bg-[#141718]/80 backdrop-blur-xl border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
+      <header className="psx-navbar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2F7D68] to-[#1F5C4C] flex items-center justify-center text-white shadow-md shadow-[#2F7D68]/25">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md shadow-deep-jade/25"
+              style={{ background: 'linear-gradient(to bottom right, var(--psx-deep-jade), var(--psx-deep-jade-forest))' }}
+            >
               <TrendingUp className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="font-black text-xl tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
+              <span className="font-black text-xl tracking-tight text-fg">
                 PSXpert
               </span>
-              <span className="bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border border-[#2F7D68]/30">
+              <span className="psx-badge psx-badge-brand text-[10px] font-extrabold px-1.5 py-0.5">
                 PRO
               </span>
             </div>
@@ -137,21 +140,21 @@ export const WelcomeLandingPage: React.FC = () => {
       <main className="flex-1 flex flex-col justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
         <div className="text-center space-y-6 max-w-4xl mx-auto">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2F7D68]/12 text-[#2F7D68] dark:text-[#3DA88D] text-xs font-bold border border-[#2F7D68]/25 shadow-xs">
+          <div className="psx-badge psx-badge-brand px-3.5 py-1.5 text-xs font-bold shadow-xs">
             <ShieldCheck className="w-4 h-4" />
             <span>Pakistan Stock Exchange AI Research &amp; Intelligence Platform</span>
           </div>
 
           {/* Main Title */}
-          <h1 className="text-4xl sm:text-6xl font-black text-[#252A2B] dark:text-[#F4EFE6] tracking-tight leading-[1.12]">
+          <h1 className="text-4xl sm:text-6xl font-black text-fg tracking-tight leading-[1.12]">
             Empirical Market Intelligence for{' '}
-            <span className="bg-gradient-to-r from-[#2F7D68] via-[#236353] to-[#694E7A] bg-clip-text text-transparent">
+            <span className="psx-text-gradient">
               PSX Equities
             </span>
           </h1>
 
           {/* Subtitle */}
-          <p className="text-base sm:text-lg text-[#77736C] dark:text-[#9E988E] max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-fg-muted max-w-2xl mx-auto leading-relaxed">
             Multi-factor quantitative models, 10-session calibrated directional forecasts, 3-state HMM volatility regimes, and real-time FinBERT regulatory sentiment—built exclusively for Pakistan&apos;s capital markets.
           </p>
 
@@ -197,17 +200,17 @@ export const WelcomeLandingPage: React.FC = () => {
           </div>
 
           {/* Value Proof Badges */}
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-[#77736C] dark:text-[#9E988E]">
+          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-fg-muted">
             <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#2F7D68]" />
+              <CheckCircle2 className="w-4 h-4 text-primary" />
               <span>506 Active PSX Equities</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#2F7D68]" />
+              <CheckCircle2 className="w-4 h-4 text-primary" />
               <span>Zero Lookahead Invariant</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#2F7D68]" />
+              <CheckCircle2 className="w-4 h-4 text-primary" />
               <span>Point-in-Time DPS Certified</span>
             </div>
           </div>
@@ -217,26 +220,26 @@ export const WelcomeLandingPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 max-w-5xl mx-auto">
           {/* Feature 1 */}
           <Card className="p-6 space-y-3.5 hover:-translate-y-1 transition-all duration-300">
-            <div className="w-11 h-11 rounded-2xl bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] flex items-center justify-center shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-deep-jade/15 text-primary flex items-center justify-center shadow-xs">
               <Cpu className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+            <h3 className="text-base font-extrabold text-fg">
               10-Session Directional Models
             </h3>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-xs text-fg-muted leading-relaxed">
               Calibrated multi-class predictions (Up, Sideways, Down) trained over LightGBM, XGBoost, and Random Forest pipelines with dynamic ATR targets.
             </p>
           </Card>
 
           {/* Feature 2 */}
           <Card className="p-6 space-y-3.5 hover:-translate-y-1 transition-all duration-300">
-            <div className="w-11 h-11 rounded-2xl bg-[#694E7A]/15 text-[#694E7A] dark:text-[#A888BF] flex items-center justify-center shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-royal-plum/15 text-secondary flex items-center justify-center shadow-xs">
               <SlidersHorizontal className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+            <h3 className="text-base font-extrabold text-fg">
               Natural Language Screener
             </h3>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-xs text-fg-muted leading-relaxed">
               Query the entire 506-company PSX board with plain English sentences like &ldquo;Top 5 Commercial Banks with bullish outlook&rdquo; and receive ranked results.
             </p>
           </Card>
@@ -246,10 +249,10 @@ export const WelcomeLandingPage: React.FC = () => {
             <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-xs">
               <Layers className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+            <h3 className="text-base font-extrabold text-fg">
               Gaussian HMM Market Regimes
             </h3>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-xs text-fg-muted leading-relaxed">
               Unsupervised Hidden Markov Models continuously identify whether individual stocks and sectors are in Accumulation, High-Vol Trending, or Panic states.
             </p>
           </Card>
@@ -257,7 +260,7 @@ export const WelcomeLandingPage: React.FC = () => {
       </main>
 
       {/* Landing Footer */}
-      <footer className="border-t border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 py-6 px-4 text-center text-xs text-[#77736C] dark:text-[#9E988E]">
+      <footer className="border-t border-divider py-6 px-4 text-center text-xs text-fg-muted">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
             &copy; {new Date().getFullYear()} PSXpert / InvestOPak. Enterprise Quantitative Intelligence.
@@ -267,18 +270,18 @@ export const WelcomeLandingPage: React.FC = () => {
             <span>•</span>
             <span>Security &amp; Privacy</span>
             <span>•</span>
-            <span className="text-[#2F7D68] font-semibold">PSX Verified</span>
+            <span className="text-primary font-semibold">PSX Verified</span>
           </div>
         </div>
       </footer>
 
       {/* Real Google / Account Authentication Modal */}
       {isAuthModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FFFCF6] dark:bg-[#1C2022] border border-[#DDD5C9] dark:border-[#DDD5C9]/20 shadow-2xl p-6 sm:p-7 space-y-5">
+        <div className="psx-modal-backdrop items-center justify-center animate-in fade-in duration-200">
+          <div className="psx-modal-panel max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-white dark:bg-[#252A2C] border border-[#DDD5C9] flex items-center justify-center shadow-xs">
+                <div className="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center shadow-xs">
                   <svg className="w-4 h-4" viewBox="0 0 24 24">
                     <path
                       fill="#4285F4"
@@ -298,24 +301,24 @@ export const WelcomeLandingPage: React.FC = () => {
                     />
                   </svg>
                 </div>
-                <h3 className="font-extrabold text-base text-[#252A2B] dark:text-[#F4EFE6]">
+                <h3 className="font-extrabold text-base text-fg">
                   Sign In to PSXpert
                 </h3>
               </div>
               <button
                 onClick={() => setIsAuthModalOpen(false)}
-                className="p-1 rounded-full text-[#77736C] hover:text-[#252A2B] transition-colors"
+                className="p-1 rounded-full text-fg-muted hover:text-fg transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-xs text-fg-muted leading-relaxed">
               Authenticate using your Google or Gmail account. A backend session token is issued and validated with zero client secret exposure.
             </p>
 
             {authError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+              <div className="psx-alert-danger text-xs font-semibold">
                 {authError}
               </div>
             )}
@@ -324,7 +327,7 @@ export const WelcomeLandingPage: React.FC = () => {
             <button
               onClick={handleGooglePopup}
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 rounded-xl border border-[#DDD5C9] dark:border-[#DDD5C9]/20 hover:bg-neutral-100 dark:hover:bg-[#252A2C] flex items-center justify-center gap-2.5 text-xs font-bold text-[#252A2B] dark:text-[#F4EFE6] transition-all shadow-xs cursor-pointer disabled:opacity-50"
+              className="psx-btn psx-btn-outline w-full py-2.5 px-4 gap-2.5 text-xs font-bold shadow-xs"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -347,15 +350,15 @@ export const WelcomeLandingPage: React.FC = () => {
               <span>{isSubmitting ? 'Authenticating with Google...' : 'Continue with Google Account'}</span>
             </button>
 
-            <div className="flex items-center gap-2 text-[10px] text-[#77736C] uppercase font-bold tracking-wider justify-center">
-              <span className="w-12 h-px bg-[#DDD5C9]/80" />
+            <div className="flex items-center gap-2 text-[10px] text-fg-muted uppercase font-bold tracking-wider justify-center">
+              <span className="w-12 h-px bg-divider" />
               <span>Or enter verified email</span>
-              <span className="w-12 h-px bg-[#DDD5C9]/80" />
+              <span className="w-12 h-px bg-divider" />
             </div>
 
             <form onSubmit={handleDirectEmail} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                <label className="block font-semibold text-fg mb-1">
                   Email Address
                 </label>
                 <Input
@@ -369,7 +372,7 @@ export const WelcomeLandingPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                <label className="block font-semibold text-fg mb-1">
                   Full Name
                 </label>
                 <Input

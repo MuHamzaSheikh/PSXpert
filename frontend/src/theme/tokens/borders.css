@@ -1,0 +1,20 @@
+/* ==========================================================================
+   PSXpert Design System — Borders & Radii Tokens
+   Maintains Watermelon-inspired soft geometry and thin translucent strokes
+   ========================================================================== */
+
+:root {
+  /* --- Border Radii --- */
+  --radius-xs: 0.25rem;     /* 4px - micro tags */
+  --radius-sm: 0.5rem;      /* 8px - compact badges, mini buttons */
+  --radius-md: 0.75rem;     /* 12px - inputs, buttons, nested tiles (rounded-xl) */
+  --radius-card: 1rem;      /* 16px - standard cards & inner containers (rounded-2xl) */
+  --radius-panel: 1.25rem;  /* 20px - glass-panel */
+  --radius-modal: 1.5rem;   /* 24px - modals, auth dialog, elevated panels (rounded-3xl) */
+  --radius-pill: 9999px;    /* full pill tabs, status strips, filter chips, avatars */
+
+  /* --- Border & Focus Treatment --- */
+  --border-width: 1px;
+  --focus-ring-primary: 0 0 0 2px rgba(47, 125, 104, 0.22);
+  --focus-ring-secondary: 0 0 0 2px rgba(105, 78, 122, 0.22);
+}

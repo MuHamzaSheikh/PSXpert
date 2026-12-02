@@ -103,33 +103,33 @@ export const MarketStatusBar: React.FC<{ compact?: boolean }> = ({ compact = fal
   }, []);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-1.5 flex items-center justify-between text-[11px] sm:text-xs text-[#77736C] dark:text-[#9E988E] font-medium tracking-tight">
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-1.5 flex items-center justify-between text-[11px] sm:text-xs text-fg-muted font-medium tracking-tight">
       {/* Left Pill: Live Market Status */}
-      <div className="flex items-center gap-2 sm:gap-3 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 backdrop-blur-md px-3 py-1 rounded-full border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 shadow-sm">
+      <div className="flex items-center gap-2 sm:gap-3 bg-[var(--glass-bg-pill)] backdrop-blur-md px-3 py-1 rounded-full border border-[var(--glass-border-subtle-color)] shadow-sm">
         <div className="flex items-center gap-1.5">
-          <span className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-[#287A50] animate-pulse' : 'bg-[#C64C4C]'}`} />
-          <span className={`font-semibold ${status.isOpen ? 'text-[#287A50] dark:text-[#34A86E]' : 'text-[#252A2B] dark:text-[#F4EFE6]'}`}>
+          <span className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-bull animate-pulse' : 'bg-bear'}`} />
+          <span className={`font-semibold ${status.isOpen ? 'text-bull' : 'text-fg'}`}>
             {status.statusText}
           </span>
         </div>
-        <span className="text-[#DDD5C9] dark:text-[#77736C]">|</span>
-        <span className="tabular-nums font-mono text-[#252A2B] dark:text-[#F4EFE6] font-semibold">
+        <span className="text-border">|</span>
+        <span className="tabular-nums font-mono text-fg font-semibold">
           {status.pktTimeString}
         </span>
-        <span className="hidden md:inline text-[#DDD5C9] dark:text-[#77736C]">|</span>
-        <span className="hidden md:inline text-[#77736C] dark:text-[#9E988E]">
+        <span className="hidden md:inline text-border">|</span>
+        <span className="hidden md:inline text-fg-muted">
           {status.sessionDetails}
         </span>
       </div>
 
       {/* Right Strip: Market Category & DPS Data indicator */}
-      <div className="hidden sm:flex items-center gap-3 bg-[#FFFCF6]/60 dark:bg-[#1C2022]/60 backdrop-blur-md px-3 py-1 rounded-full border border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
-        <span className="text-[#252A2B] dark:text-[#F4EFE6] font-medium">
-          PSX Continuuss &amp; Murabaha Market
+      <div className="hidden sm:flex items-center gap-3 bg-[var(--glass-bg-pill-muted)] backdrop-blur-md px-3 py-1 rounded-full border border-[var(--glass-border-subtle-color)]">
+        <span className="text-fg font-medium">
+          PSX Continuous &amp; Murabaha Market
         </span>
-        <span className="text-[#DDD5C9] dark:text-[#77736C]">|</span>
-        <div className="flex items-center gap-1.5 text-[#287A50] dark:text-[#34A86E] font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#287A50]" />
+        <span className="text-border">|</span>
+        <div className="flex items-center gap-1.5 text-bull font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-bull" />
           <span>DPS Real-time</span>
         </div>
       </div>

@@ -256,14 +256,14 @@ export const PortfolioPage: React.FC = () => {
       </div>
 
       {/* 3. Navigation Tabs: Holdings vs Transactions vs Analytics */}
-      <div className="flex items-center gap-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-2">
+      <div className="flex items-center gap-2 border-b border-divider pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('HOLDINGS')}
           className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
             activeTab === 'HOLDINGS'
-              ? 'bg-[#2F7D68] text-white shadow-sm'
-              : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+              ? 'psx-nav-pill-active text-white shadow-sm'
+              : 'text-fg-muted hover:text-fg hover:bg-[var(--color-surface-hover)]'
           }`}
         >
           Holdings ({holdings.length})
@@ -273,8 +273,8 @@ export const PortfolioPage: React.FC = () => {
           onClick={() => setActiveTab('TRANSACTIONS')}
           className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
             activeTab === 'TRANSACTIONS'
-              ? 'bg-[#2F7D68] text-white shadow-sm'
-              : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+              ? 'psx-nav-pill-active text-white shadow-sm'
+              : 'text-fg-muted hover:text-fg hover:bg-[var(--color-surface-hover)]'
           }`}
         >
           Transaction History ({transactions.length})
@@ -284,8 +284,8 @@ export const PortfolioPage: React.FC = () => {
           onClick={() => setActiveTab('ANALYTICS')}
           className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
             activeTab === 'ANALYTICS'
-              ? 'bg-[#2F7D68] text-white shadow-sm'
-              : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+              ? 'psx-nav-pill-active text-white shadow-sm'
+              : 'text-fg-muted hover:text-fg hover:bg-[var(--color-surface-hover)]'
           }`}
         >
           Portfolio Analytics
@@ -294,27 +294,27 @@ export const PortfolioPage: React.FC = () => {
 
       {/* 4. TAB CONTENT: HOLDINGS */}
       {activeTab === 'HOLDINGS' && (
-        <Card className="overflow-hidden p-0 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20">
-          <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#DDD5C9]/50 dark:border-[#DDD5C9]/15 bg-white/40 dark:bg-[#141617]/40">
+        <Card className="overflow-hidden p-0">
+          <div className="p-4 sm:p-5 flex items-center justify-between border-b border-divider bg-surface/40">
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6]">
+              <h3 className="font-bold text-sm sm:text-base text-fg">
                 Equities Holdings &amp; Current Market Valuation
               </h3>
-              <p className="text-xs text-[#77736C] dark:text-[#9E988E]">
+              <p className="text-xs text-fg-muted">
                 Weighted-average cost basis updated for brokerage expenses and real-time PSX closing prices.
               </p>
             </div>
           </div>
 
           {holdings.length === 0 ? (
-            <div className="p-12 text-center flex flex-col items-center justify-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#2F7D68]/10 text-[#2F7D68] flex items-center justify-center mb-3">
+            <div className="psx-empty-state">
+              <div className="w-14 h-14 rounded-2xl bg-deep-jade/10 text-primary flex items-center justify-center">
                 <Briefcase className="w-7 h-7" />
               </div>
-              <h4 className="font-bold text-base text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+              <h4 className="font-bold text-base text-fg">
                 No active stock holdings
               </h4>
-              <p className="text-xs text-[#77736C] dark:text-[#9E988E] max-w-sm mb-4">
+              <p className="text-xs text-fg-muted max-w-sm">
                 Your portfolio for account <strong>{user?.email}</strong> is completely empty. Click below to add your first PSX stock purchase.
               </p>
               <Button
@@ -331,9 +331,9 @@ export const PortfolioPage: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/20 text-[11px] font-bold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider bg-black/[0.02] dark:bg-white/[0.02]">
+              <table className="psx-table sm:text-sm">
+                <thead className="psx-table-head">
+                  <tr>
                     <th className="py-3 px-4">Stock</th>
                     <th className="py-3 px-4 text-right">Shares</th>
                     <th className="py-3 px-4 text-right">Avg Cost</th>
@@ -345,58 +345,58 @@ export const PortfolioPage: React.FC = () => {
                     <th className="py-3 px-4 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/10">
+                <tbody>
                   {holdings.map((h) => {
                     const isProfit = h.unrealized_pnl >= 0;
                     return (
-                      <tr key={h.symbol} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.015] transition-colors">
+                      <tr key={h.symbol} className="psx-table-row">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <div>
-                              <div className="font-extrabold text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1.5">
+                              <div className="font-extrabold text-fg flex items-center gap-1.5">
                                 {h.symbol}
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-[#2F7D68]/10 text-[#2F7D68] dark:text-[#3DA88D] font-mono">
+                                <span className="psx-badge psx-badge-brand text-[10px] px-1.5 py-0.5 rounded-sm font-mono">
                                   {h.sector.split(' ')[0]}
                                 </span>
                               </div>
-                              <div className="text-[11px] text-[#77736C] dark:text-[#9E988E] truncate max-w-[140px] sm:max-w-[200px]">
+                              <div className="text-[11px] text-fg-muted truncate max-w-[140px] sm:max-w-[200px]">
                                 {h.company_name}
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3 px-4 text-right font-mono font-semibold text-fg">
                           {h.shares.toLocaleString()}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-[#77736C] dark:text-[#9E988E]">
+                        <td className="py-3 px-4 text-right font-mono text-fg-muted">
                           PKR {h.avg_buy_price.toFixed(2)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3 px-4 text-right font-mono font-bold text-fg">
                           PKR {h.current_price.toFixed(2)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-[#77736C] dark:text-[#9E988E]">
+                        <td className="py-3 px-4 text-right font-mono text-fg-muted">
                           PKR {Math.round(h.total_cost).toLocaleString()}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3 px-4 text-right font-mono font-bold text-fg">
                           PKR {Math.round(h.current_value).toLocaleString()}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <div className={`font-mono font-bold flex items-center justify-end gap-1 ${isProfit ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                          <div className={`font-mono font-bold flex items-center justify-end gap-1 ${isProfit ? 'text-bull' : 'text-bear'}`}>
                             {isProfit ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
                             {isProfit ? '+' : ''}PKR {Math.round(h.unrealized_pnl).toLocaleString()}
                           </div>
-                          <div className={`text-[10px] font-mono ${isProfit ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                          <div className={`text-[10px] font-mono ${isProfit ? 'text-bull' : 'text-bear'}`}>
                             ({isProfit ? '+' : ''}{h.unrealized_pnl_pct.toFixed(2)}%)
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3 px-4 text-right font-mono text-xs font-semibold text-fg">
                           {h.portfolio_weight_pct.toFixed(1)}%
                         </td>
                         <td className="py-3 px-4 text-center">
                           <button
                             onClick={() => navigate(`/analysis/${h.symbol}`)}
                             title="Analyze in unified workspace"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2F7D68] hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
                           >
                             Analyze
                             <ArrowRight className="w-3 h-3" />
@@ -414,27 +414,27 @@ export const PortfolioPage: React.FC = () => {
 
       {/* 5. TAB CONTENT: AUDITABLE TRANSACTION HISTORY */}
       {activeTab === 'TRANSACTIONS' && (
-        <Card className="overflow-hidden p-0 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20">
-          <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#DDD5C9]/50 dark:border-[#DDD5C9]/15 bg-white/40 dark:bg-[#141617]/40">
+        <Card className="overflow-hidden p-0">
+          <div className="p-4 sm:p-5 flex items-center justify-between border-b border-divider bg-surface/40">
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6]">
+              <h3 className="font-bold text-sm sm:text-base text-fg">
                 Auditable Transaction Ledger
               </h3>
-              <p className="text-xs text-[#77736C] dark:text-[#9E988E]">
+              <p className="text-xs text-fg-muted">
                 Complete audit history of buy and sell executions recorded under user identity <strong>{user?.email}</strong>.
               </p>
             </div>
           </div>
 
           {transactions.length === 0 ? (
-            <div className="p-10 text-center text-xs text-[#77736C]">
+            <div className="p-10 text-center text-xs text-fg-muted">
               No transactions have been logged yet for this account.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/20 text-[11px] font-bold text-[#77736C] dark:text-[#9E988E] uppercase tracking-wider bg-black/[0.02] dark:bg-white/[0.02]">
+              <table className="psx-table sm:text-sm">
+                <thead className="psx-table-head">
+                  <tr>
                     <th className="py-3 px-4">Date</th>
                     <th className="py-3 px-4">Type</th>
                     <th className="py-3 px-4">Stock</th>
@@ -446,22 +446,20 @@ export const PortfolioPage: React.FC = () => {
                     <th className="py-3 px-4 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/10">
+                <tbody>
                   {transactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.015] transition-colors">
-                      <td className="py-3 px-4 font-mono text-xs text-[#77736C] dark:text-[#9E988E]">
+                    <tr key={tx.id} className="psx-table-row">
+                      <td className="py-3 px-4 font-mono text-xs text-fg-muted">
                         {tx.transaction_date}
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          tx.transaction_type === 'BUY'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+                        <span className={`psx-badge px-2 py-0.5 text-[10px] font-extrabold ${
+                          tx.transaction_type === 'BUY' ? 'psx-badge-bull' : 'psx-badge-bear'
                         }`}>
                           {tx.transaction_type}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                      <td className="py-3 px-4 font-bold text-fg">
                         {tx.symbol}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-semibold">
@@ -470,20 +468,20 @@ export const PortfolioPage: React.FC = () => {
                       <td className="py-3 px-4 text-right font-mono">
                         {tx.price_pkr.toFixed(2)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-[#77736C]">
+                      <td className="py-3 px-4 text-right font-mono text-fg-muted">
                         {tx.transaction_cost.toFixed(2)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold">
                         {Math.round(tx.total_amount).toLocaleString()}
                       </td>
-                      <td className="py-3 px-4 text-xs text-[#77736C] dark:text-[#9E988E] max-w-[160px] truncate">
+                      <td className="py-3 px-4 text-xs text-fg-muted max-w-[160px] truncate">
                         {tx.notes || '-'}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <button
                           onClick={() => handleDeleteTransaction(tx.id)}
                           title="Delete transaction"
-                          className="p-1 rounded text-[#77736C] hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
+                          className="p-1 rounded text-fg-muted hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -501,11 +499,11 @@ export const PortfolioPage: React.FC = () => {
       {activeTab === 'ANALYTICS' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Sector Allocation Breakdown */}
-          <Card className="p-5 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20">
-            <h4 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+          <Card className="p-5">
+            <h4 className="font-bold text-sm sm:text-base text-fg mb-1">
               Sector Allocation
             </h4>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] mb-4">
+            <p className="text-xs text-fg-muted mb-4">
               Capital distribution across PSX market sectors.
             </p>
 
@@ -514,65 +512,68 @@ export const PortfolioPage: React.FC = () => {
                 {analytics.sector_allocation.map((sec: any) => (
                   <div key={sec.sector} className="space-y-1">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-[#252A2B] dark:text-[#F4EFE6] truncate max-w-[200px]">
+                      <span className="text-fg truncate max-w-[200px]">
                         {sec.sector}
                       </span>
-                      <span className="font-mono text-[#77736C] dark:text-[#9E988E]">
+                      <span className="font-mono text-fg-muted">
                         PKR {Math.round(sec.value).toLocaleString()} ({sec.percentage}%)
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-black/5 dark:bg-white/5 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-bg-subtle overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#2F7D68] to-[#3DA88D] rounded-full"
-                        style={{ width: `${Math.min(100, sec.percentage)}%` }}
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, sec.percentage)}%`,
+                          background: 'linear-gradient(to right, var(--psx-deep-jade), var(--psx-deep-jade-light))',
+                        }}
                       />
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-8 text-center text-xs text-[#77736C]">
+              <div className="p-8 text-center text-xs text-fg-muted">
                 No sector analytics available until stocks are added.
               </div>
             )}
           </Card>
 
           {/* Performance Highlights */}
-          <Card className="p-5 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 flex flex-col justify-between">
+          <Card className="p-5 flex flex-col justify-between">
             <div>
-              <h4 className="font-bold text-sm sm:text-base text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+              <h4 className="font-bold text-sm sm:text-base text-fg mb-1">
                 Holding Performance Highlights
               </h4>
-              <p className="text-xs text-[#77736C] dark:text-[#9E988E] mb-4">
+              <p className="text-xs text-fg-muted mb-4">
                 Best and worst performing holdings based on current market valuation.
               </p>
 
               {analytics?.best_performer ? (
                 <div className="space-y-3">
-                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                    <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 uppercase">
+                  <div className="p-3 rounded-xl bg-bull-bg border border-[var(--color-bullish-border)]">
+                    <div className="text-[11px] font-bold text-bull uppercase">
                       Top Outperformer
                     </div>
                     <div className="flex items-center justify-between mt-1">
-                      <strong className="text-sm font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+                      <strong className="text-sm font-extrabold text-fg">
                         {analytics.best_performer.symbol}
                       </strong>
-                      <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                      <span className="text-xs font-mono font-bold text-bull">
                         +{analytics.best_performer.unrealized_pnl_pct}% (+PKR {Math.round(analytics.best_performer.unrealized_pnl).toLocaleString()})
                       </span>
                     </div>
                   </div>
 
                   {analytics.worst_performer && (
-                    <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
-                      <div className="text-[11px] font-bold text-rose-800 dark:text-rose-400 uppercase">
+                    <div className="p-3 rounded-xl bg-bear-bg border border-[var(--color-bearish-border)]">
+                      <div className="text-[11px] font-bold text-bear uppercase">
                         Lagging Position
                       </div>
                       <div className="flex items-center justify-between mt-1">
-                        <strong className="text-sm font-extrabold text-[#252A2B] dark:text-[#F4EFE6]">
+                        <strong className="text-sm font-extrabold text-fg">
                           {analytics.worst_performer.symbol}
                         </strong>
-                        <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400">
+                        <span className="text-xs font-mono font-bold text-bear">
                           {analytics.worst_performer.unrealized_pnl_pct}% (PKR {Math.round(analytics.worst_performer.unrealized_pnl).toLocaleString()})
                         </span>
                       </div>
@@ -580,13 +581,13 @@ export const PortfolioPage: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <div className="p-8 text-center text-xs text-[#77736C]">
+                <div className="p-8 text-center text-xs text-fg-muted">
                   No performance metrics available yet.
                 </div>
               )}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-[#DDD5C9]/40 dark:border-[#DDD5C9]/15 text-[11px] text-[#77736C]">
+            <div className="mt-4 pt-3 border-t border-divider text-[11px] text-fg-muted">
               🛡️ All records are encrypted and isolated per authenticated Google session.
             </div>
           </Card>
@@ -595,24 +596,24 @@ export const PortfolioPage: React.FC = () => {
 
       {/* 7. Trade Execution Modal */}
       {isTradeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl bg-[#FFFCF6] dark:bg-[#1C2022] border border-[#DDD5C9] dark:border-[#DDD5C9]/25 shadow-2xl p-5 sm:p-6 relative">
+        <div className="psx-modal-backdrop items-center justify-center animate-in fade-in duration-200">
+          <div className="psx-modal-panel max-w-md p-5 sm:p-6">
             <button
               onClick={() => setIsTradeModalOpen(false)}
-              className="absolute right-4 top-4 text-[#77736C] hover:text-[#252A2B] dark:hover:text-white"
+              className="absolute right-4 top-4 text-fg-muted hover:text-fg"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="font-extrabold text-base sm:text-lg text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+            <h3 className="font-extrabold text-base sm:text-lg text-fg mb-1">
               Record Portfolio Transaction
             </h3>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] mb-4">
+            <p className="text-xs text-fg-muted mb-4">
               Enter execution details for your personal account (<strong>{user?.email}</strong>).
             </p>
 
             {tradeError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs mb-3 flex items-center gap-2">
+              <div className="psx-alert-danger text-xs mb-3 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{tradeError}</span>
               </div>
@@ -620,14 +621,14 @@ export const PortfolioPage: React.FC = () => {
 
             <form onSubmit={handleAddTrade} className="space-y-4">
               {/* Type Switcher */}
-              <div className="flex rounded-xl bg-black/5 dark:bg-white/5 p-1 text-xs">
+              <div className="flex rounded-xl bg-bg-subtle p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setTradeType('BUY')}
                   className={`flex-1 py-1.5 rounded-lg font-bold transition-all ${
                     tradeType === 'BUY'
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-[#77736C]'
+                      ? 'bg-bull text-white shadow-sm'
+                      : 'text-fg-muted'
                   }`}
                 >
                   BUY (Accumulate)
@@ -637,8 +638,8 @@ export const PortfolioPage: React.FC = () => {
                   onClick={() => setTradeType('SELL')}
                   className={`flex-1 py-1.5 rounded-lg font-bold transition-all ${
                     tradeType === 'SELL'
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'text-[#77736C]'
+                      ? 'bg-bear text-white shadow-sm'
+                      : 'text-fg-muted'
                   }`}
                 >
                   SELL (Liquidate)
@@ -646,7 +647,7 @@ export const PortfolioPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                <label className="block text-xs font-semibold text-fg mb-1">
                   PSX Stock Symbol
                 </label>
                 <Input
@@ -661,7 +662,7 @@ export const PortfolioPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                  <label className="block text-xs font-semibold text-fg mb-1">
                     Shares
                   </label>
                   <Input
@@ -674,7 +675,7 @@ export const PortfolioPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                  <label className="block text-xs font-semibold text-fg mb-1">
                     Execution Price (PKR)
                   </label>
                   <Input
@@ -691,7 +692,7 @@ export const PortfolioPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                  <label className="block text-xs font-semibold text-fg mb-1">
                     Brokerage Fee (PKR)
                   </label>
                   <Input
@@ -704,7 +705,7 @@ export const PortfolioPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                  <label className="block text-xs font-semibold text-fg mb-1">
                     Execution Date
                   </label>
                   <Input
@@ -718,7 +719,7 @@ export const PortfolioPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] mb-1">
+                <label className="block text-xs font-semibold text-fg mb-1">
                   Transaction Notes (Optional)
                 </label>
                 <Input
@@ -729,9 +730,9 @@ export const PortfolioPage: React.FC = () => {
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-[#2F7D68]/10 text-xs flex items-center justify-between font-mono">
-                <span className="text-[#77736C]">Total Investment:</span>
-                <strong className="text-[#2F7D68] text-sm">
+              <div className="p-3 rounded-xl bg-deep-jade/10 text-xs flex items-center justify-between font-mono">
+                <span className="text-fg-muted">Total Investment:</span>
+                <strong className="text-primary text-sm">
                   PKR {((tradeShares * tradePrice) + Number(tradeCost || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </strong>
               </div>

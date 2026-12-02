@@ -127,9 +127,10 @@ export const ResearchInsightsPage: React.FC = () => {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`px-3.5 py-1.5 rounded-full font-semibold whitespace-nowrap border transition-all ${
                   activeCategory === cat.id
-                    ? 'bg-gradient-to-r from-[#694E7A] to-[#543B63] text-white border-[#694E7A] shadow-sm'
-                    : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border-[#DDD5C9] text-[#77736C] hover:text-[#252A2B]'
+                    ? 'text-white border-secondary shadow-sm'
+                    : 'bg-[var(--glass-bg-input)] border-border text-fg-muted hover:text-fg'
                 }`}
+                style={activeCategory === cat.id ? { background: 'var(--gradient-secondary)' } : undefined}
               >
                 {cat.label}
               </button>
@@ -138,21 +139,21 @@ export const ResearchInsightsPage: React.FC = () => {
 
           {/* Search Bar */}
           <div className="relative max-w-xs w-full flex-shrink-0">
-            <Search className="w-4 h-4 text-[#77736C] absolute left-3.5 top-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-fg-muted absolute left-3.5 top-3 pointer-events-none" />
             <input
               type="text"
               placeholder="Search headlines or tickers..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 h-10 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-xs text-[#252A2B] dark:text-[#F4EFE6] placeholder:text-[#77736C] outline-none focus:border-[#2F7D68] shadow-sm truncate whitespace-nowrap"
+              className="psx-search-pill pl-9 pr-3 h-10 text-xs truncate whitespace-nowrap"
             />
           </div>
         </div>
 
         {/* Sentiment Filter Strip & Status */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-divider text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-[#77736C] dark:text-[#9E988E] text-[11px] font-medium mr-1">Sentiment:</span>
+            <span className="text-fg-muted text-[11px] font-medium mr-1">Sentiment:</span>
             {[
               { id: 'ALL', label: 'All Moods' },
               { id: 'POSITIVE', label: 'Bullish / Positive' },
@@ -165,11 +166,11 @@ export const ResearchInsightsPage: React.FC = () => {
                 className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-all ${
                   sentimentFilter === item.id
                     ? item.id === 'POSITIVE'
-                      ? 'bg-[#287A50] text-white border-[#287A50] shadow-sm'
+                      ? 'bg-bull text-white border-bull shadow-sm'
                       : item.id === 'NEGATIVE'
-                      ? 'bg-[#C64C4C] text-white border-[#C64C4C] shadow-sm'
-                      : 'bg-[#694E7A] text-white border-[#694E7A] shadow-sm'
-                    : 'border-[#DDD5C9] bg-[#FFFCF6]/80 text-[#77736C] hover:text-[#252A2B]'
+                      ? 'bg-bear text-white border-bear shadow-sm'
+                      : 'bg-royal-plum text-white border-royal-plum shadow-sm'
+                    : 'border-border bg-[var(--glass-bg-input)] text-fg-muted hover:text-fg'
                 }`}
               >
                 {item.label}
@@ -177,8 +178,8 @@ export const ResearchInsightsPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] text-[#77736C] dark:text-[#9E988E]">
-            <span>Showing <strong className="text-[#252A2B] dark:text-[#F4EFE6] font-mono">{filteredNews.length}</strong> stories</span>
+          <div className="flex items-center gap-3 text-[11px] text-fg-muted">
+            <span>Showing <strong className="text-fg font-mono">{filteredNews.length}</strong> stories</span>
             {(activeCategory !== 'ALL' || sentimentFilter !== 'ALL' || searchQuery.trim() !== '') && (
               <button
                 onClick={() => {
@@ -186,7 +187,7 @@ export const ResearchInsightsPage: React.FC = () => {
                   setSentimentFilter('ALL');
                   setSearchQuery('');
                 }}
-                className="text-[#2F7D68] dark:text-[#3DA88D] font-semibold hover:underline"
+                className="text-primary font-semibold hover:underline"
               >
                 Reset filters
               </button>

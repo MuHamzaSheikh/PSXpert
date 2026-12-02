@@ -1,0 +1,44 @@
+/* ==========================================================================
+   PSXpert Component Styling — Financial Data Tables
+   ========================================================================== */
+
+@layer components {
+  .psx-table {
+    width: 100%;
+    text-align: left;
+    font-size: var(--text-xs);
+    border-collapse: collapse;
+  }
+
+  .psx-table-head {
+    background: rgba(231, 224, 213, 0.40);
+    border-bottom: 1px solid var(--color-border-base);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+  }
+
+  .dark .psx-table-head {
+    background: rgba(37, 42, 44, 0.50);
+    border-bottom-color: rgba(221, 213, 201, 0.16);
+  }
+
+  .psx-table-row {
+    border-bottom: 1px solid rgba(221, 213, 201, 0.40);
+    transition: background-color 0.15s ease;
+  }
+
+  .psx-table-row:hover {
+    background: rgba(231, 224, 213, 0.35);
+  }
+
+  .dark .psx-table-row {
+    border-bottom-color: rgba(221, 213, 201, 0.12);
+  }
+
+  .dark .psx-table-row:hover {
+    background: rgba(37, 42, 44, 0.45);
+  }
+}

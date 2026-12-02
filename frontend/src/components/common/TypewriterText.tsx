@@ -45,7 +45,7 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
     <div className={`whitespace-pre-wrap leading-relaxed ${className}`}>
       {currentText}
       {!isComplete && (
-        <span className="inline-block w-1.5 h-4 ml-0.5 bg-[#2F7D68] animate-pulse align-middle" />
+        <span className="inline-block w-1.5 h-4 ml-0.5 bg-deep-jade animate-pulse align-middle" />
       )}
     </div>
   );

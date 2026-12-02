@@ -11,6 +11,7 @@ import {
   Time,
 } from 'lightweight-charts';
 import { useTheme } from '@/context/ThemeContext';
+import { getChartThemeTokens, THEME_COLOR_FALLBACKS } from '@/theme/tokens';
 import { Candle, Pattern } from '@/types';
 import {
   ActiveIndicator,
@@ -100,42 +101,44 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     const container = chartContainerRef.current;
     container.innerHTML = '';
 
+    const t = getChartThemeTokens(isDark);
+
     const chart = createChart(container, {
       width: container.clientWidth,
       height: subIndicators.length > 0 ? height * 0.72 : height,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: isDark ? '#9E988E' : '#77736C',
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        textColor: t.textColor,
+        fontFamily: t.fontFamily,
       },
       grid: {
-        vertLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
-        horzLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
+        vertLines: { color: t.gridColor },
+        horzLines: { color: t.gridColor },
       },
       crosshair: {
         mode: 1,
         vertLine: {
-          color: '#2F7D68',
+          color: t.crosshairColor,
           width: 1,
           style: 2,
-          labelBackgroundColor: '#2F7D68',
+          labelBackgroundColor: t.crosshairColor,
         },
         horzLine: {
-          color: '#2F7D68',
+          color: t.crosshairColor,
           width: 1,
           style: 2,
-          labelBackgroundColor: '#2F7D68',
+          labelBackgroundColor: t.crosshairColor,
         },
       },
       rightPriceScale: {
-        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
+        borderColor: t.borderColor,
         scaleMargins: {
           top: 0.1,
           bottom: showVolume ? 0.22 : 0.1,
         },
       },
       timeScale: {
-        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
+        borderColor: t.borderColor,
         timeVisible: true,
         secondsVisible: false,
       },
@@ -145,14 +148,14 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
     // 1. Candlestick series
     const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#287A50',
-      downColor: '#C64C4C',
+      upColor: t.upColor,
+      downColor: t.downColor,
       borderVisible: true,
-      borderColor: '#287A50',
-      borderUpColor: '#287A50',
-      borderDownColor: '#C64C4C',
-      wickUpColor: '#287A50',
-      wickDownColor: '#C64C4C',
+      borderColor: t.upColor,
+      borderUpColor: t.upColor,
+      borderDownColor: t.downColor,
+      wickUpColor: t.upColor,
+      wickDownColor: t.downColor,
     });
     candleSeriesRef.current = candleSeries;
 
@@ -160,7 +163,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     let volumeSeries: ISeriesApi<'Histogram'> | null = null;
     if (showVolume) {
       volumeSeries = chart.addSeries(HistogramSeries, {
-        color: '#2F7D68',
+        color: t.volumeColor,
         priceFormat: { type: 'volume' },
         priceScaleId: '',
       });
@@ -183,7 +186,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         const volumeData = filteredCandles.map(c => ({
           time: c.time as Time,
           value: c.volume,
-          color: c.close >= c.open ? 'rgba(40, 122, 80, 0.35)' : 'rgba(198, 76, 76, 0.35)',
+          color: c.close >= c.open ? t.bullVolumeColor : t.bearVolumeColor,
         }));
         volumeSeries.setData(volumeData);
       }
@@ -203,7 +206,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           const period = ind.params.period || 20;
           const smaData = calculateSMA(candleDataForMath, period);
           const lineSeries = chart.addSeries(LineSeries, {
-            color: ind.color || '#2F7D68',
+            color: ind.color || t.volumeColor,
             lineWidth: 2,
             title: `SMA ${period}`,
           });
@@ -212,7 +215,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           const period = ind.params.period || 20;
           const emaData = calculateEMA(candleDataForMath, period);
           const lineSeries = chart.addSeries(LineSeries, {
-            color: ind.color || '#694E7A',
+            color: ind.color || t.plumColor,
             lineWidth: 2,
             title: `EMA ${period}`,
           });
@@ -223,18 +226,18 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           const bbData = calculateBollingerBands(candleDataForMath, period, std);
 
           const upperSeries = chart.addSeries(LineSeries, {
-            color: '#3B82F6',
+            color: THEME_COLOR_FALLBACKS.indicators.bbBand,
             lineWidth: 1,
             lineStyle: 2,
             title: `BB Upper (${period}, ${std})`,
           });
           const midSeries = chart.addSeries(LineSeries, {
-            color: '#93C5FD',
+            color: THEME_COLOR_FALLBACKS.indicators.bbMid,
             lineWidth: 1,
             title: `BB Mid`,
           });
           const lowerSeries = chart.addSeries(LineSeries, {
-            color: '#3B82F6',
+            color: THEME_COLOR_FALLBACKS.indicators.bbBand,
             lineWidth: 1,
             lineStyle: 2,
             title: `BB Lower`,
@@ -283,23 +286,25 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     const container = subChartContainerRef.current;
     container.innerHTML = '';
 
+    const t = getChartThemeTokens(isDark);
+
     const subChart = createChart(container, {
       width: container.clientWidth,
       height: Math.max(120, height * 0.28),
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: isDark ? '#9E988E' : '#77736C',
-        fontFamily: "'Inter', sans-serif",
+        textColor: t.textColor,
+        fontFamily: t.fontFamily,
       },
       grid: {
-        vertLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
-        horzLines: { color: isDark ? 'rgba(221, 213, 201, 0.05)' : 'rgba(37, 42, 43, 0.05)' },
+        vertLines: { color: t.gridColor },
+        horzLines: { color: t.gridColor },
       },
       rightPriceScale: {
-        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
+        borderColor: t.borderColor,
       },
       timeScale: {
-        borderColor: isDark ? 'rgba(221, 213, 201, 0.15)' : 'rgba(221, 213, 201, 0.8)',
+        borderColor: t.borderColor,
         timeVisible: true,
       },
     });
@@ -315,12 +320,13 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       volume: c.volume,
     }));
 
+    const { indicators } = THEME_COLOR_FALLBACKS;
     subIndicators.forEach(ind => {
       if (ind.name === 'RSI') {
         const period = ind.params.period || 14;
         const rsiData = calculateRSI(candleDataForMath, period);
         const rsiLine = subChart.addSeries(LineSeries, {
-          color: ind.color || '#A855F7',
+          color: ind.color || indicators.rsi,
           lineWidth: 2,
           title: `RSI (${period})`,
         });
@@ -332,17 +338,17 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         const macdData = calculateMACD(candleDataForMath, fast, slow, sig);
 
         const macdLine = subChart.addSeries(LineSeries, {
-          color: '#3B82F6',
+          color: indicators.macd,
           lineWidth: 2,
           title: `MACD (${fast},${slow})`,
         });
         const sigLine = subChart.addSeries(LineSeries, {
-          color: '#F97316',
+          color: indicators.macdSignal,
           lineWidth: 1,
           title: `Signal (${sig})`,
         });
         const histSeries = subChart.addSeries(HistogramSeries, {
-          color: '#10B981',
+          color: indicators.macdHist,
           title: `Hist`,
         });
 
@@ -352,7 +358,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
           macdData.map(d => ({
             time: d.time as Time,
             value: d.hist!,
-            color: d.hist! >= 0 ? 'rgba(16, 185, 129, 0.6)' : 'rgba(244, 63, 94, 0.6)',
+            color: d.hist! >= 0 ? indicators.macdHistBull : indicators.macdHistBear,
           }))
         );
       } else if (ind.name === 'STOCH') {
@@ -360,12 +366,12 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         const d = ind.params.d || 3;
         const stochData = calculateStochastic(candleDataForMath, k, d);
         const kLine = subChart.addSeries(LineSeries, {
-          color: '#06B6D4',
+          color: indicators.stochK,
           lineWidth: 2,
           title: `%K (${k})`,
         });
         const dLine = subChart.addSeries(LineSeries, {
-          color: '#EC4899',
+          color: indicators.stochD,
           lineWidth: 1,
           title: `%D (${d})`,
         });
@@ -374,7 +380,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       } else if (ind.name === 'OBV') {
         const obvData = calculateOBV(candleDataForMath);
         const obvLine = subChart.addSeries(LineSeries, {
-          color: '#10B981',
+          color: indicators.obv,
           lineWidth: 2,
           title: `OBV`,
         });
@@ -383,7 +389,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         const period = ind.params.period || 14;
         const atrData = calculateATR(candleDataForMath, period);
         const atrLine = subChart.addSeries(LineSeries, {
-          color: '#F59E0B',
+          color: indicators.atr,
           lineWidth: 2,
           title: `ATR (${period})`,
         });
@@ -419,15 +425,15 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       {/* Top Chart Toolbar with Timeframe Controls & Active Indicator Badges */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         {/* Timeframe selector */}
-        <div className="flex items-center gap-1 p-1 rounded-full bg-[#E7E0D5]/60 dark:bg-[#252A2C]/60 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 text-xs">
+        <div className="psx-tab-track text-xs">
           {['1D', '5D', '1M', '3M', '6M', '1Y', 'ALL'].map(tf => (
             <button
               key={tf}
               onClick={() => handleTfClick(tf)}
               className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] transition-all cursor-pointer ${
                 effectiveTimeframe === tf
-                  ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-xs'
-                  : 'text-[#77736C] dark:text-[#9E988E] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
+                  ? 'psx-nav-pill-active text-white shadow-xs'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               {tf}
@@ -437,12 +443,12 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
         {/* OHLCV Live HUD Bar */}
         {hoveredCandle && (
-          <div className="flex items-center gap-3 text-[11px] font-mono text-[#77736C] dark:text-[#9E988E] overflow-x-auto">
-            <span>O: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{hoveredCandle.open?.toFixed(2)}</strong></span>
-            <span>H: <strong className="text-[#287A50]">{hoveredCandle.high?.toFixed(2)}</strong></span>
-            <span>L: <strong className="text-[#C64C4C]">{hoveredCandle.low?.toFixed(2)}</strong></span>
-            <span>C: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{hoveredCandle.close?.toFixed(2)}</strong></span>
-            <span>V: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{(hoveredCandle.volume / 1000).toFixed(0)}k</strong></span>
+          <div className="flex items-center gap-3 text-[11px] font-mono text-fg-muted overflow-x-auto">
+            <span>O: <strong className="text-fg">{hoveredCandle.open?.toFixed(2)}</strong></span>
+            <span>H: <strong className="text-bull">{hoveredCandle.high?.toFixed(2)}</strong></span>
+            <span>L: <strong className="text-bear">{hoveredCandle.low?.toFixed(2)}</strong></span>
+            <span>C: <strong className="text-fg">{hoveredCandle.close?.toFixed(2)}</strong></span>
+            <span>V: <strong className="text-fg">{(hoveredCandle.volume / 1000).toFixed(0)}k</strong></span>
           </div>
         )}
       </div>
@@ -450,16 +456,16 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       {/* Active Indicator Badges (Interactive removal & inspection) */}
       {activeIndicators.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 px-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#77736C] dark:text-[#9E988E] flex items-center gap-1">
-            <Layers className="w-3 h-3 text-[#2F7D68]" />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-fg-muted flex items-center gap-1">
+            <Layers className="w-3 h-3 text-primary" />
             <span>Active Indicators:</span>
           </span>
           {activeIndicators.map(ind => (
             <span
               key={ind.id}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FFFCF6]/90 dark:bg-[#1C2022]/90 border border-[#DDD5C9] dark:border-[#DDD5C9]/25 text-[#252A2B] dark:text-[#F4EFE6] shadow-xs"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-surface/90 border border-border text-fg shadow-xs"
             >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ind.color || '#2F7D68' }} />
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ind.color || THEME_COLOR_FALLBACKS.jade }} />
               <span>
                 {ind.name}
                 {Object.keys(ind.params).length > 0 && ` (${Object.values(ind.params).join(',')})`}
@@ -479,14 +485,14 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       )}
 
       {/* Main Candlestick Chart Viewport */}
-      <div className="relative w-full rounded-2xl overflow-hidden border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/60 dark:bg-[#1C2022]/60 backdrop-blur-md">
+      <div className="psx-chart-frame w-full">
         <div ref={chartContainerRef} className="w-full" />
       </div>
 
       {/* Sub-Pane Indicator Chart Viewport (Rendered when sub-indicators active) */}
       {subIndicators.length > 0 && (
-        <div className="relative w-full rounded-2xl overflow-hidden border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/60 dark:bg-[#1C2022]/60 backdrop-blur-md mt-2">
-          <div className="absolute top-2 left-3 z-10 text-[10px] font-bold font-mono text-[#77736C] dark:text-[#9E988E]">
+        <div className="psx-chart-frame w-full mt-2">
+          <div className="absolute top-2 left-3 z-10 text-[10px] font-bold font-mono text-fg-muted">
             {subIndicators.map(s => s.name).join(' / ')} Oscillator Pane
           </div>
           <div ref={subChartContainerRef} className="w-full" />

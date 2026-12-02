@@ -90,7 +90,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#F4EFE6]/80 dark:bg-[#141718]/80 backdrop-blur-xl border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 shadow-sm">
+      <header className="psx-navbar">
         {/* Upper Top Status Strip */}
         <MarketStatusBar />
 
@@ -100,14 +100,17 @@ export const Navbar: React.FC = () => {
           {/* 1. Left: Brand Logo & Interactive Search Bar */}
           <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
             <Link to="/" className="flex items-center gap-2 group flex-shrink-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#2F7D68] to-[#1F5C4C] flex items-center justify-center text-white shadow-md shadow-[#2F7D68]/20 group-hover:scale-105 transition-transform duration-200">
+              <div
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white shadow-md shadow-deep-jade/20 group-hover:scale-105 transition-transform duration-200"
+                style={{ background: 'linear-gradient(to bottom right, var(--psx-deep-jade), var(--psx-deep-jade-forest))' }}
+              >
                 <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-base sm:text-xl tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
+                <span className="font-extrabold text-base sm:text-xl tracking-tight text-fg">
                   PSXpert
                 </span>
-                <span className="bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-[#2F7D68]/25">
+                <span className="psx-badge psx-badge-brand text-[10px] font-bold px-1.5 py-0.5">
                   +AI
                 </span>
               </div>
@@ -116,18 +119,18 @@ export const Navbar: React.FC = () => {
             {/* Quick Search Trigger Pill */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 bg-[#FFFCF6]/85 dark:bg-[#1C2022]/85 hover:bg-[#FFFCF6] text-[#77736C] hover:text-[#252A2B] dark:text-[#9E988E] dark:hover:text-[#F4EFE6] px-3.5 py-1.5 rounded-full border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 shadow-sm transition-all duration-150 text-xs w-44 lg:w-56"
+              className="hidden md:flex items-center gap-2 bg-[var(--glass-bg-input)] hover:bg-surface text-fg-muted hover:text-fg px-3.5 py-1.5 rounded-full border border-border shadow-sm transition-all duration-150 text-xs w-44 lg:w-56"
             >
-              <Search className="w-3.5 h-3.5 text-[#77736C]" />
+              <Search className="w-3.5 h-3.5 text-fg-muted" />
               <span className="flex-1 text-left font-medium">Search PSX...</span>
-              <kbd className="text-[10px] bg-[#E7E0D5]/60 dark:bg-[#252A2C] px-1.5 py-0.5 rounded font-mono border border-[#DDD5C9]/60">
+              <kbd className="text-[10px] bg-bg-subtle px-1.5 py-0.5 rounded font-mono border border-border">
                 ⌘K
               </kbd>
             </button>
           </div>
 
           {/* 2. Center: Glass Navigation Pills */}
-          <nav className="hidden lg:flex items-center gap-1.5 bg-[#FFFCF6]/65 dark:bg-[#1C2022]/65 backdrop-blur-md px-2 py-1 rounded-full border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/20 shadow-sm">
+          <nav className="psx-nav-track hidden lg:flex items-center gap-1.5 px-2 py-1">
             {primaryLinks.map((item) => {
               const Icon = item.icon;
               // Precise path matching: Dashboard should NOT have green active indicator
@@ -136,9 +139,8 @@ export const Navbar: React.FC = () => {
                 ? (location.pathname === '/dashboard' || location.pathname === '/')
                 : (location.pathname === item.path || location.pathname.startsWith(`${item.path}/`));
 
-              // According to requirements:
               // - On Dashboard, green active indicator should disappear
-              // - On other tabs (Screener, AI Analysis, Portfolio), green active indicator should appear
+              // - On other tabs (Screener, AI Analysis, Portfolio), green active indicator appears
               const showGreenActive = isCurrentRoute && !isDashboard;
               const isDashboardActive = isCurrentRoute && isDashboard;
 
@@ -146,11 +148,11 @@ export const Navbar: React.FC = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 relative ${showGreenActive
-                      ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-md shadow-[#2F7D68]/25 font-bold'
+                  className={`psx-nav-pill relative ${showGreenActive
+                      ? 'psx-nav-pill-active from-[#2F7D68] text-white'
                       : isDashboardActive
-                        ? 'text-[#252A2B] dark:text-[#F4EFE6] font-semibold bg-[#E7E0D5]/50 dark:bg-[#252A2C]/50'
-                        : 'text-[#77736C] dark:text-[#9E988E] hover:text-[#252A2B] dark:hover:text-[#F4EFE6] hover:bg-[#E7E0D5]/50 dark:hover:bg-[#252A2C]/60'
+                        ? 'text-fg font-semibold bg-[var(--color-surface-hover)]'
+                        : ''
                     }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -167,9 +169,9 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${isSecondaryActive
-                      ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-md shadow-[#2F7D68]/25 font-bold'
-                      : 'text-[#77736C] dark:text-[#9E988E] hover:text-[#252A2B] dark:hover:text-[#F4EFE6] hover:bg-[#E7E0D5]/50 dark:hover:bg-[#252A2C]/60'
+                className={`psx-nav-pill ${isSecondaryActive
+                      ? 'psx-nav-pill-active text-white'
+                      : ''
                 }`}
               >
                 <span>More</span>
@@ -180,7 +182,7 @@ export const Navbar: React.FC = () => {
               </button>
 
               {isMoreMenuOpen && (
-                <div className="absolute top-full right-0 mt-2 w-52 bg-[#FFFCF6]/95 dark:bg-[#1C2022]/95 backdrop-blur-xl rounded-2xl border border-[#DDD5C9] dark:border-[#DDD5C9]/20 shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="psx-dropdown absolute top-full right-0 mt-2 w-52 p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                   {secondaryLinks.map((sub) => {
                     const SubIcon = sub.icon;
                     const isSubActive = location.pathname.startsWith(sub.path);
@@ -189,20 +191,20 @@ export const Navbar: React.FC = () => {
                         key={sub.path}
                         to={sub.path}
                         onClick={() => setIsMoreMenuOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isSubActive
-                              ? 'bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] font-bold'
-                              : 'text-[#252A2B] dark:text-[#F4EFE6] hover:bg-[#E7E0D5]/60 dark:hover:bg-[#252A2C]'
+                        className={`psx-dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${isSubActive
+                              ? 'bg-deep-jade/15 text-primary font-bold'
+                              : 'text-fg'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <SubIcon className="w-4 h-4 text-[#77736C]" />
+                          <SubIcon className="w-4 h-4 text-fg-muted" />
                           <span>{sub.name}</span>
                         </div>
-                          { isSubActive && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#2F7D68] animate-pulse" />
-                          )}
+                        {isSubActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-deep-jade animate-pulse" />
+                        )}
                         {sub.isNew && !isSubActive && (
-                          <span className="bg-[#2F7D68]/15 text-[#2F7D68] text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                          <span className="psx-badge psx-badge-brand text-[9px] font-bold px-1.5 py-0.5">
                             NEW
                           </span>
                         )}
@@ -219,7 +221,7 @@ export const Navbar: React.FC = () => {
             {/* Search Button for Mobile */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="md:hidden p-2 rounded-full bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border border-[#DDD5C9]/70 text-[#77736C]"
+              className="psx-btn-pill-glass md:hidden p-2"
               aria-label="Search"
             >
               <Search className="w-4 h-4" />
@@ -231,7 +233,7 @@ export const Navbar: React.FC = () => {
             {/* Settings Button */}
             <button
               onClick={() => navigate('/settings')}
-              className="p-2 rounded-full bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 hover:bg-[#FFFCF6] border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/20 text-[#77736C] hover:text-[#252A2B] transition-colors shadow-sm"
+              className="psx-btn-pill-glass p-2 shadow-sm"
               title="Settings"
             >
               <Settings className="w-4 h-4" />
@@ -242,38 +244,38 @@ export const Navbar: React.FC = () => {
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-2 bg-[#FFFCF6] dark:bg-[#1C2022] hover:bg-white border border-[#2F7D68]/30 dark:border-[#2F7D68]/40 pl-1.5 pr-2.5 py-1 rounded-full shadow-sm transition-all cursor-pointer"
+                  className="flex items-center gap-2 bg-surface hover:bg-surface border border-deep-jade/30 pl-1.5 pr-2.5 py-1 rounded-full shadow-sm transition-all cursor-pointer"
                   title="User Profile & Session"
                 >
                   <img
                     src={user.picture}
                     alt={user.name}
-                    className="w-6 h-6 rounded-full border border-[#2F7D68]/50 object-cover"
+                    className="w-6 h-6 rounded-full border border-deep-jade/50 object-cover"
                   />
-                  <span className="hidden sm:inline text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6] max-w-[90px] truncate">
+                  <span className="hidden sm:inline text-xs font-semibold text-fg max-w-[90px] truncate">
                     {user.name}
                   </span>
-                  <ChevronDown className="w-3 h-3 text-[#77736C]" />
+                  <ChevronDown className="w-3 h-3 text-fg-muted" />
                 </button>
 
                 {isUserMenuOpen && (
-                  <div className="absolute top-full right-0 mt-2 w-64 bg-[#FFFCF6]/95 dark:bg-[#1C2022]/95 backdrop-blur-xl rounded-2xl border border-[#DDD5C9] dark:border-[#DDD5C9]/20 shadow-xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="flex items-center gap-2.5 pb-2.5 mb-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+                  <div className="psx-dropdown absolute top-full right-0 mt-2 w-64 p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="flex items-center gap-2.5 pb-2.5 mb-2 border-b border-divider">
                       <img
                         src={user.picture}
                         alt={user.name}
-                        className="w-9 h-9 rounded-full border border-[#2F7D68] object-cover"
+                        className="w-9 h-9 rounded-full border border-deep-jade object-cover"
                       />
                       <div className="overflow-hidden">
-                        <div className="text-xs font-bold text-[#252A2B] dark:text-[#F4EFE6] truncate">
+                        <div className="text-xs font-bold text-fg truncate">
                           {user.name}
                         </div>
-                        <div className="text-[11px] text-[#77736C] truncate">{user.email}</div>
+                        <div className="text-[11px] text-fg-muted truncate">{user.email}</div>
                       </div>
                     </div>
 
                     <div className="space-y-1 text-xs">
-                      <div className="px-2 py-1 rounded-lg bg-[#2F7D68]/10 text-[#2F7D68] dark:text-[#3DA88D] text-[10px] font-mono break-all mb-2">
+                      <div className="px-2 py-1 rounded-lg bg-deep-jade/10 text-primary text-[10px] font-mono break-all mb-2">
                         Token: {token?.slice(0, 22)}...
                       </div>
                       <button
@@ -281,9 +283,9 @@ export const Navbar: React.FC = () => {
                           setIsUserMenuOpen(false);
                           navigate('/settings');
                         }}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-left hover:bg-[#E7E0D5]/50 dark:hover:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6]"
+                        className="psx-dropdown-item w-full flex items-center gap-2 px-2.5 py-2 text-left text-fg"
                       >
-                        <Settings className="w-4 h-4 text-[#77736C]" />
+                        <Settings className="w-4 h-4 text-fg-muted" />
                         <span>Platform Settings</span>
                       </button>
                       <button
@@ -304,7 +306,7 @@ export const Navbar: React.FC = () => {
             ) : (
               <button
                 onClick={loginWithGoogle}
-                className="flex items-center gap-1.5 bg-gradient-to-r from-[#2F7D68] to-[#236353] hover:from-[#236353] hover:to-[#1a4d40] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-md shadow-[#2F7D68]/20 transition-all cursor-pointer select-none leading-none"
+                className="psx-btn psx-btn-primary flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full leading-none"
                 title="Sign In with Google"
               >
                 {/* Google "G" clean icon */}
@@ -333,7 +335,7 @@ export const Navbar: React.FC = () => {
             {/* Mobile Drawer Trigger */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border border-[#DDD5C9]/70 text-[#252A2B] dark:text-[#F4EFE6]"
+              className="lg:hidden p-2 rounded-xl bg-[var(--glass-bg-input)] border border-border text-fg"
               aria-label="Toggle Navigation Menu"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -343,7 +345,7 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Slide-down Navigation Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/95 dark:bg-[#1C2022]/95 backdrop-blur-xl px-4 py-3 space-y-1">
+          <div className="lg:hidden border-t border-divider bg-[var(--glass-bg-dropdown)] backdrop-blur-xl px-4 py-3 space-y-1">
             {allNavLinks.map((item) => {
               const Icon = item.icon;
               const isDashboard = item.path === '/dashboard' || item.path === '/';
@@ -361,10 +363,10 @@ export const Navbar: React.FC = () => {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                     showGreenActive
-                      ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white font-bold shadow-sm'
+                      ? 'psx-nav-pill-active from-[#2F7D68] text-white font-bold shadow-sm'
                       : isDashboardActive
-                      ? 'text-[#252A2B] dark:text-[#F4EFE6] font-semibold bg-[#E7E0D5]/50 dark:bg-[#252A2C]/50'
-                      : 'text-[#252A2B] dark:text-[#F4EFE6] hover:bg-[#E7E0D5]/50'
+                      ? 'text-fg font-semibold bg-[var(--color-surface-hover)]'
+                      : 'text-fg hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -375,7 +377,7 @@ export const Navbar: React.FC = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
                   )}
                   {item.isNew && !showGreenActive && (
-                    <span className="bg-[#2F7D68]/15 text-[#2F7D68] text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                    <span className="psx-badge psx-badge-brand text-[10px] font-bold px-1.5 py-0.5">
                       AI
                     </span>
                   )}

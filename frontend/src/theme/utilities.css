@@ -1,0 +1,62 @@
+/* ==========================================================================
+   PSXpert Design System — Custom Utility Rules & Global Polish
+   ========================================================================== */
+
+@layer utilities {
+  .tabular-nums,
+  .font-mono {
+    font-family: var(--font-family-mono) !important;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--font-feature-tabular);
+  }
+
+  .psx-text-gradient {
+    background: linear-gradient(to right, var(--psx-deep-jade), var(--psx-deep-jade-dark), var(--psx-royal-plum));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Enforce single Inter typeface & financial tabular numerals cleanly */
+@layer base {
+  * {
+    font-family: var(--font-family-base) !important;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-background);
+    background-image: var(--gradient-canvas);
+    color: var(--color-text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-family-mono) !important;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: var(--font-feature-tabular);
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(119, 115, 108, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(119, 115, 108, 0.45);
+}

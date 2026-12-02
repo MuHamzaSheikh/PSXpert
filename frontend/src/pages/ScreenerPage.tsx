@@ -289,17 +289,17 @@ export const ScreenerPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* 1. Header & AI Summary Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-divider pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
               AI Multi-Factor Stock Screener
             </h1>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] border border-[#2F7D68]/25 shadow-sm">
+            <span className="psx-badge psx-badge-brand px-3 py-1 text-xs font-bold shadow-sm">
               {stocks.length > 0 ? `${stocks.length} PSX Listed Companies` : '506 PSX Listed Companies'}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[#77736C] dark:text-[#9E988E] mt-1">
+          <p className="text-xs sm:text-sm text-fg-muted mt-1">
             Explore and filter all 506 listed Pakistan Stock Exchange equities across technical indicators, valuation multiples, and multi-factor models.
           </p>
         </div>
@@ -316,7 +316,7 @@ export const ScreenerPage: React.FC = () => {
               setAiVerdictFilter('ALL');
               setSearchParams({});
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 hover:bg-[#FFFCF6] text-xs font-semibold text-[#77736C] hover:text-[#252A2B] transition-all shadow-sm"
+            className="psx-btn-pill-glass flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold shadow-sm"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Reset Filters</span>
@@ -325,29 +325,29 @@ export const ScreenerPage: React.FC = () => {
       </div>
 
       {/* 2. Natural Language AI Search Box */}
-      <Card className="p-5 border-2 border-[#2F7D68]/40 bg-gradient-to-r from-[#FFFCF6] dark:from-[#1C2022] to-[#F7F3EA] dark:to-[#171A1C] shadow-lg relative overflow-hidden">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2F7D68] dark:text-[#3DA88D] mb-2.5">
-          <Sparkles className="w-4 h-4 text-[#2F7D68]" />
+      <Card className="p-5 border-2 border-deep-jade/40 bg-gradient-to-r from-surface to-[var(--color-surface-sunken)] shadow-lg relative overflow-hidden">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary mb-2.5">
+          <Sparkles className="w-4 h-4 text-primary" />
           <span>Natural Language AI Screener</span>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div className="relative flex-1">
-            <Bot className="w-5 h-5 text-[#2F7D68] absolute left-3.5 top-3 pointer-events-none" />
+            <Bot className="w-5 h-5 text-primary absolute left-3.5 top-3 pointer-events-none" />
             <input
               type="text"
               value={nlQuery}
               onChange={e => setNlQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleRunAIScreener()}
               placeholder="e.g. Show me the top 5 PSX stocks with a bullish 10-session outlook"
-              className="w-full pl-11 pr-4 h-11 rounded-xl border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6] dark:bg-[#121415] text-sm text-[#252A2B] dark:text-[#F4EFE6] placeholder:text-[#77736C] outline-none focus:border-[#2F7D68] shadow-inner"
+              className="psx-input pl-11 pr-4 h-11 text-sm shadow-inner"
             />
           </div>
 
           <button
             onClick={() => handleRunAIScreener()}
             disabled={aiScreeningLoading}
-            className="px-6 h-11 rounded-xl bg-[#2F7D68] hover:bg-[#256856] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all shrink-0"
+            className="psx-btn psx-btn-primary px-6 h-11 text-sm font-bold gap-2 shadow-md shrink-0"
           >
             {aiScreeningLoading ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
@@ -360,7 +360,7 @@ export const ScreenerPage: React.FC = () => {
 
         {/* Quick chip suggestions */}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[#77736C] font-medium">Try:</span>
+          <span className="text-fg-muted font-medium">Try:</span>
           {[
             'Show me the top 5 PSX stocks with a bullish 10-session outlook',
             'Top 5 Commercial Banks with bullish outlook',
@@ -373,7 +373,7 @@ export const ScreenerPage: React.FC = () => {
                 setNlQuery(prompt);
                 handleRunAIScreener(prompt);
               }}
-              className="px-2.5 py-1 rounded-lg bg-[#E7E0D5]/50 dark:bg-[#252A2C] hover:bg-[#DDD5C9] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60 transition-colors text-[11px]"
+              className="px-2.5 py-1 rounded-lg bg-bg-subtle hover:bg-border-warm/60 text-fg border border-divider transition-colors text-[11px]"
             >
               {prompt}
             </button>
@@ -382,29 +382,29 @@ export const ScreenerPage: React.FC = () => {
 
         {/* Interpreted Filters Display Banner */}
         {aiResponse && (
-          <div className="mt-4 pt-3 border-t border-[#DDD5C9]/40 dark:border-[#DDD5C9]/15 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="mt-4 pt-3 border-t border-divider flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[#77736C] font-medium">Interpreted Filters:</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] border border-[#2F7D68]/30 font-semibold font-mono">
+              <span className="text-fg-muted font-medium">Interpreted Filters:</span>
+              <span className="psx-badge psx-badge-brand px-2.5 py-0.5 font-semibold font-mono">
                 Horizon: {aiResponse.parsed_filter.horizon} (~2 Weeks)
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+              <span className="psx-badge psx-badge-bull px-2.5 py-0.5 font-semibold">
                 Target: {aiResponse.parsed_filter.direction}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60">
+              <span className="psx-badge psx-badge-subtle px-2.5 py-0.5">
                 Sector: {aiResponse.parsed_filter.sector}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60">
+              <span className="psx-badge psx-badge-subtle px-2.5 py-0.5">
                 Limit: {aiResponse.parsed_filter.limit} stocks
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6] border border-[#DDD5C9]/60">
+              <span className="psx-badge psx-badge-subtle px-2.5 py-0.5">
                 Rank by: {aiResponse.parsed_filter.sort_by}
               </span>
             </div>
 
             <button
               onClick={handleClearAIScreener}
-              className="text-xs text-[#2F7D68] hover:underline font-semibold"
+              className="text-xs text-primary hover:underline font-semibold"
             >
               Reset to Full Directory
             </button>
@@ -414,22 +414,22 @@ export const ScreenerPage: React.FC = () => {
 
       {/* AI Screener Results View (When Active) */}
       {aiScreeningActive && aiResponse && (
-        <Card className="p-0 overflow-hidden shadow-xl border border-[#2F7D68]/30">
-          <div className="p-4 bg-[#FFFCF6] dark:bg-[#1C2022] border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 flex items-center justify-between">
+        <Card className="p-0 overflow-hidden shadow-xl border-deep-jade/30">
+          <div className="p-4 bg-surface border-b border-divider flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-              <h3 className="text-sm font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+              <h3 className="text-sm font-bold text-fg">
                 AI Screener Ranked Results ({aiResponse.results.length} Stocks)
               </h3>
             </div>
-            <span className="text-xs text-[#77736C]">
+            <span className="text-xs text-fg-muted">
               Ranked by calibrated P(Bullish) from 10-Session Hybrid Meta-Model
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#E7E0D5]/40 dark:bg-[#171A1C] border-b border-[#DDD5C9] text-[11px] font-semibold text-[#77736C] uppercase tracking-wider">
+            <table className="psx-table">
+              <thead className="psx-table-head">
                 <tr>
                   <th className="py-3 px-4 w-16 text-center">Rank</th>
                   <th className="py-3 px-4">Symbol & Company</th>
@@ -442,10 +442,10 @@ export const ScreenerPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DDD5C9]/40 dark:divide-[#DDD5C9]/15">
+              <tbody>
                 {aiResponse.results.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-8 text-center text-[#77736C]">
+                    <td colSpan={9} className="py-8 text-center text-fg-muted">
                       No matching stocks found for the requested criteria. Try adjusting the query sector or target direction.
                     </td>
                   </tr>
@@ -459,14 +459,14 @@ export const ScreenerPage: React.FC = () => {
                       <tr
                         key={match.symbol}
                         onClick={() => navigate(`/analysis/${match.symbol}`)}
-                        className="hover:bg-[#FFFCF6]/80 dark:hover:bg-[#1C2022]/80 cursor-pointer transition-colors"
+                        className="psx-table-row cursor-pointer"
                       >
                         <td className="py-3.5 px-4 text-center font-bold">
                           <span
                             className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-mono font-bold ${
                               match.rank === 1
                                 ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40'
-                                : 'bg-[#E7E0D5]/60 dark:bg-[#252A2C] text-[#252A2B] dark:text-[#F4EFE6]'
+                                : 'bg-bg-subtle text-fg'
                             }`}
                           >
                             #{match.rank}
@@ -475,51 +475,51 @@ export const ScreenerPage: React.FC = () => {
 
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[#2F7D68]/15 border border-[#2F7D68]/30 flex items-center justify-center font-mono font-bold text-xs text-[#2F7D68] dark:text-[#3DA88D]">
+                            <div className="w-8 h-8 rounded-lg bg-deep-jade/15 border border-deep-jade/30 flex items-center justify-center font-mono font-bold text-xs text-primary">
                               {match.symbol.slice(0, 3)}
                             </div>
                             <div>
-                              <div className="font-mono font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">
+                              <div className="font-mono font-bold text-sm text-fg">
                                 {match.symbol}
                               </div>
-                              <div className="text-[11px] text-[#77736C] line-clamp-1 max-w-[200px]">
+                              <div className="text-[11px] text-fg-muted line-clamp-1 max-w-[200px]">
                                 {match.company_name}
                               </div>
                             </div>
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-3 text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3.5 px-3 text-fg">
                           {match.sector}
                         </td>
 
-                        <td className="py-3.5 px-3 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3.5 px-3 text-right font-mono font-bold text-fg">
                           PKR {match.close?.toFixed(2)}
                         </td>
 
-                        <td className="py-3.5 px-3 text-center font-mono text-[11px] text-[#77736C]">
+                        <td className="py-3.5 px-3 text-center font-mono text-[11px] text-fg-muted">
                           {match.date}
                         </td>
 
                         <td className="py-3.5 px-4 text-center">
                           <div className="inline-flex flex-col items-center">
-                            <span className="font-mono font-bold text-[#287A50] dark:text-[#389E68] text-xs">
+                            <span className="font-mono font-bold text-bull text-xs">
                               {pBullPct}%
                             </span>
-                            <div className="w-16 h-1.5 rounded-full bg-[#E7E0D5] dark:bg-[#252A2C] overflow-hidden mt-1">
+                            <div className="w-16 h-1.5 rounded-full bg-bg-subtle overflow-hidden mt-1">
                               <div
                                 style={{ width: `${pBullPct}%` }}
-                                className="h-full bg-[#287A50] rounded-full"
+                                className="h-full bg-bull rounded-full"
                               />
                             </div>
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 text-center font-mono text-[#252A2B] dark:text-[#F4EFE6]">
+                        <td className="py-3.5 px-4 text-center font-mono text-fg">
                           {pNeutPct}%
                         </td>
 
-                        <td className="py-3.5 px-4 text-center font-mono text-[#C64C4C]">
+                        <td className="py-3.5 px-4 text-center font-mono text-bear">
                           {pBearPct}%
                         </td>
 
@@ -527,7 +527,7 @@ export const ScreenerPage: React.FC = () => {
                           <div className="flex items-center justify-end gap-2" onClick={e => e.stopPropagation()}>
                             <button
                               onClick={() => handleExplainRanking(match)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2F7D68]/15 hover:bg-[#2F7D68] text-[#2F7D68] hover:text-white border border-[#2F7D68]/30 text-xs font-semibold transition-all"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-deep-jade/15 hover:bg-deep-jade text-primary hover:text-white border border-deep-jade/30 text-xs font-semibold transition-all"
                             >
                               <MessageSquare className="w-3.5 h-3.5" />
                               <span>Explain ranking</span>
@@ -535,7 +535,7 @@ export const ScreenerPage: React.FC = () => {
 
                             <button
                               onClick={() => navigate(`/analysis/${match.symbol}`)}
-                              className="p-1.5 rounded-lg bg-[#E7E0D5]/50 dark:bg-[#252A2C] hover:bg-[#DDD5C9] text-[#77736C] transition-colors"
+                              className="p-1.5 rounded-lg bg-bg-subtle hover:bg-border-warm/60 text-fg-muted transition-colors"
                             >
                               <ChevronRight className="w-4 h-4" />
                             </button>
@@ -553,8 +553,8 @@ export const ScreenerPage: React.FC = () => {
 
       {/* 3. Top AI Consensus Picks Showcase */}
       <div>
-        <div className="flex items-center gap-2 mb-3 text-xs font-bold text-[#252A2B] dark:text-[#F4EFE6] uppercase tracking-wider">
-          <Sparkles className="w-4 h-4 text-[#2F7D68]" />
+        <div className="flex items-center gap-2 mb-3 text-xs font-bold text-fg uppercase tracking-wider">
+          <Sparkles className="w-4 h-4 text-primary" />
           <span>Top AI Multi-Agent Consensus Picks Today</span>
         </div>
 
@@ -563,55 +563,55 @@ export const ScreenerPage: React.FC = () => {
             <Card
               key={pick.symbol}
               onClick={() => navigate(`/analysis/${pick.symbol}`)}
-              className="p-4 hover:border-[#694E7A]/40 dark:hover:border-[#694E7A]/40 hover:shadow-lg cursor-pointer transition-all space-y-3 relative overflow-hidden group"
+              className="psx-card-interactive p-4 space-y-3 relative overflow-hidden group"
             >
-              <div className="absolute top-0 right-0 w-28 h-28 bg-[#694E7A]/5 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute top-0 right-0 w-28 h-28 bg-royal-plum/5 rounded-full blur-2xl pointer-events-none" />
 
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-[#2F7D68]/15 border border-[#2F7D68]/25 flex items-center justify-center font-mono font-bold text-sm text-[#2F7D68] dark:text-[#3DA88D]">
+                  <div className="w-10 h-10 rounded-xl bg-deep-jade/15 border border-deep-jade/25 flex items-center justify-center font-mono font-bold text-sm text-primary">
                     {pick.symbol.slice(0, 3)}
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-extrabold text-sm text-[#252A2B] dark:text-[#F4EFE6]">{pick.symbol}</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E7E0D5]/50 dark:bg-[#252A2C] text-[#77736C] dark:text-[#9E988E] font-medium border border-[#DDD5C9]/60">
+                      <span className="font-mono font-extrabold text-sm text-fg">{pick.symbol}</span>
+                      <span className="psx-badge psx-badge-subtle text-[10px] px-2 py-0.5 font-medium">
                         {pick.is_kse100 ? 'KSE-100' : 'Regular'}
                       </span>
                     </div>
-                    <div className="text-xs text-[#77736C] dark:text-[#9E988E] line-clamp-1">{pick.company_name}</div>
+                    <div className="text-xs text-fg-muted line-clamp-1">{pick.company_name}</div>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <div className="text-xs font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">PKR {pick.close?.toFixed(2)}</div>
-                  <div className="text-[11px] font-mono text-[#287A50] dark:text-[#34A86E] font-bold">+{(pick.pct_change || 1.4).toFixed(2)}%</div>
+                  <div className="text-xs font-mono font-bold text-fg">PKR {pick.close?.toFixed(2)}</div>
+                  <div className="text-[11px] font-mono text-bull font-bold">+{(pick.pct_change || 1.4).toFixed(2)}%</div>
                 </div>
               </div>
 
               {/* Multi-Factor Snapshot */}
-              <div className="grid grid-cols-3 gap-2 py-2 border-y border-[#DDD5C9]/50 dark:border-[#DDD5C9]/15 text-[11px]">
+              <div className="grid grid-cols-3 gap-2 py-2 border-y border-divider text-[11px]">
                 <div>
-                  <div className="text-[#77736C] dark:text-[#9E988E] text-[10px]">RSI-14</div>
-                  <div className="font-mono font-bold text-[#2F7D68] dark:text-[#3DA88D]">{pick.rsi}</div>
+                  <div className="text-fg-muted text-[10px]">RSI-14</div>
+                  <div className="font-mono font-bold text-primary">{pick.rsi}</div>
                 </div>
                 <div>
-                  <div className="text-[#77736C] dark:text-[#9E988E] text-[10px]">P/E Multiple</div>
-                  <div className="font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">{pick.pe}x</div>
+                  <div className="text-fg-muted text-[10px]">P/E Multiple</div>
+                  <div className="font-mono font-bold text-fg">{pick.pe}x</div>
                 </div>
                 <div>
-                  <div className="text-[#77736C] dark:text-[#9E988E] text-[10px]">Div Yield</div>
-                  <div className="font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">{pick.divYield}%</div>
+                  <div className="text-fg-muted text-[10px]">Div Yield</div>
+                  <div className="font-mono font-bold text-fg">{pick.divYield}%</div>
                 </div>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#287A50] animate-pulse" />
-                  <span className="font-bold text-[#287A50] dark:text-[#34A86E]">{pick.aiVerdict}</span>
-                  <span className="text-[10px] font-mono text-[#77736C] dark:text-[#9E988E]">({pick.aiScore}% Score)</span>
+                  <span className="w-2 h-2 rounded-full bg-bull animate-pulse" />
+                  <span className="font-bold text-bull">{pick.aiVerdict}</span>
+                  <span className="text-[10px] font-mono text-fg-muted">({pick.aiScore}% Score)</span>
                 </div>
-                <span className="text-[#2F7D68] dark:text-[#3DA88D] font-semibold flex items-center gap-0.5 text-xs group-hover:translate-x-0.5 transition-transform">
+                <span className="text-primary font-semibold flex items-center gap-0.5 text-xs group-hover:translate-x-0.5 transition-transform">
                   <span>Analyze</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>
@@ -626,13 +626,13 @@ export const ScreenerPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Search Input */}
           <div className="relative">
-            <Search className="w-4 h-4 text-[#77736C] absolute left-3.5 top-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-fg-muted absolute left-3.5 top-3 pointer-events-none" />
             <input
               type="text"
               placeholder="Search symbol or name (e.g. OGDC, Meezan)..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 h-10 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-xs text-[#252A2B] dark:text-[#F4EFE6] placeholder:text-[#77736C] outline-none focus:border-[#2F7D68] shadow-sm truncate"
+              className="psx-search-pill pl-9 pr-3 h-10 text-xs truncate"
             />
           </div>
 
@@ -644,7 +644,7 @@ export const ScreenerPage: React.FC = () => {
                 setSelectedSector(e.target.value);
                 setSearchParams(e.target.value === 'ALL' ? {} : { sector: e.target.value });
               }}
-              className="w-full px-3.5 h-10 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-xs text-[#252A2B] dark:text-[#F4EFE6] outline-none focus:border-[#2F7D68] shadow-sm truncate"
+              className="psx-search-pill px-3.5 h-10 text-xs truncate"
             >
               <option value="ALL">All Industry Sectors ({stocks.length})</option>
               {sectors.map(sec => (
@@ -660,7 +660,7 @@ export const ScreenerPage: React.FC = () => {
             <select
               value={rsiFilter}
               onChange={e => setRsiFilter(e.target.value as any)}
-              className="w-full px-3.5 h-10 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-xs text-[#252A2B] dark:text-[#F4EFE6] outline-none focus:border-[#2F7D68] shadow-sm truncate"
+              className="psx-search-pill px-3.5 h-10 text-xs truncate"
             >
               <option value="ALL">RSI: Any Condition</option>
               <option value="OVERSOLD">RSI &lt; 35 (Oversold Dip)</option>
@@ -674,7 +674,7 @@ export const ScreenerPage: React.FC = () => {
             <select
               value={trendFilter}
               onChange={e => setTrendFilter(e.target.value as any)}
-              className="w-full px-3.5 h-10 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 text-xs text-[#252A2B] dark:text-[#F4EFE6] outline-none focus:border-[#2F7D68] shadow-sm truncate"
+              className="psx-search-pill px-3.5 h-10 text-xs truncate"
             >
               <option value="ALL">Price Trend: Any</option>
               <option value="UPTREND">Strong Uptrend</option>
@@ -684,15 +684,16 @@ export const ScreenerPage: React.FC = () => {
         </div>
 
         {/* Quick Tag Filter Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-divider">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShariahOnly(!shariahOnly)}
               className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all ${
                 shariahOnly
-                  ? 'bg-gradient-to-r from-[#287A50] to-[#1F5C4C] text-white border-[#287A50] shadow-sm'
-                  : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#77736C] hover:text-[#252A2B]'
+                  ? 'text-white border-bull shadow-sm'
+                  : 'bg-[var(--glass-bg-input)] border-border text-fg-muted hover:text-fg'
               }`}
+              style={shariahOnly ? { background: 'var(--gradient-bullish)' } : undefined}
             >
               ☪ Shariah Compliant Only
             </button>
@@ -701,9 +702,10 @@ export const ScreenerPage: React.FC = () => {
               onClick={() => setKse100Only(!kse100Only)}
               className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all ${
                 kse100Only
-                  ? 'bg-gradient-to-r from-[#694E7A] to-[#543B63] text-white border-[#694E7A] shadow-sm'
-                  : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#77736C] hover:text-[#252A2B]'
+                  ? 'text-white border-secondary shadow-sm'
+                  : 'bg-[var(--glass-bg-input)] border-border text-fg-muted hover:text-fg'
               }`}
+              style={kse100Only ? { background: 'var(--gradient-secondary)' } : undefined}
             >
               📊 KSE-100 Constituents Only
             </button>
@@ -712,17 +714,18 @@ export const ScreenerPage: React.FC = () => {
               onClick={() => setAiVerdictFilter(aiVerdictFilter === 'BUY_ONLY' ? 'ALL' : 'BUY_ONLY')}
               className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all ${
                 aiVerdictFilter === 'BUY_ONLY'
-                  ? 'bg-gradient-to-r from-[#2F7D68] to-[#236353] text-white border-[#2F7D68] shadow-sm'
-                  : 'bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#77736C] hover:text-[#252A2B]'
+                  ? 'text-white border-deep-jade shadow-sm'
+                  : 'bg-[var(--glass-bg-input)] border-border text-fg-muted hover:text-fg'
               }`}
+              style={aiVerdictFilter === 'BUY_ONLY' ? { background: 'var(--gradient-primary)' } : undefined}
             >
               ✨ AI Buy Recommendations Only
             </button>
           </div>
 
-          <div className="text-[11px] text-[#77736C] dark:text-[#9E988E]">
-            Showing <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{sortedStocks.length}</strong> of{' '}
-            <strong className="text-[#252A2B] dark:text-[#F4EFE6]">{stocks.length}</strong> companies
+          <div className="text-[11px] text-fg-muted">
+            Showing <strong className="text-fg">{sortedStocks.length}</strong> of{' '}
+            <strong className="text-fg">{stocks.length}</strong> companies
           </div>
         </div>
       </Card>

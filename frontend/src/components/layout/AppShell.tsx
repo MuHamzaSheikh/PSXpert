@@ -9,13 +9,13 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4EFE6] dark:bg-[#141718] text-[#252A2B] dark:text-[#F4EFE6] antialiased selection:bg-[#694E7A]/20 selection:text-[#694E7A] relative overflow-x-clip">
-      
+    <div className="min-h-screen flex flex-col bg-bg text-fg antialiased selection:bg-royal-plum/20 selection:text-royal-plum relative overflow-x-clip">
+
       {/* Ambient Warm Gradient Orbs */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-32 -right-32 w-[600px] h-[600px] rounded-full bg-[#E7E0D5]/70 dark:bg-[#252A2C]/40 blur-3xl" />
-        <div className="absolute top-72 -left-32 w-[500px] h-[500px] rounded-full bg-[#694E7A]/5 dark:bg-[#694E7A]/10 blur-3xl" />
-        <div className="absolute top-[480px] right-1/4 w-[600px] h-[600px] rounded-full bg-[#2F7D68]/5 dark:bg-[#2F7D68]/10 blur-3xl" />
+        <div className="absolute -top-32 -right-32 w-[600px] h-[600px] rounded-full bg-sandstone/70 dark:bg-[var(--psx-obsidian-elevated)]/40 blur-3xl" />
+        <div className="absolute top-72 -left-32 w-[500px] h-[500px] rounded-full bg-royal-plum/5 dark:bg-royal-plum/10 blur-3xl" />
+        <div className="absolute top-[480px] right-1/4 w-[600px] h-[600px] rounded-full bg-deep-jade/5 dark:bg-deep-jade/10 blur-3xl" />
       </div>
 
       {/* Official PSX Building Ambient Backdrop in Header Area */}

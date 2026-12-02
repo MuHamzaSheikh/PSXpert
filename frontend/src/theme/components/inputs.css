@@ -1,0 +1,50 @@
+/* ==========================================================================
+   PSXpert Component Styling — Inputs, Search Fields & Select Controls
+   ========================================================================== */
+
+@layer components {
+  .psx-input {
+    width: 100%;
+    border-radius: var(--radius-md);
+    background: var(--glass-bg-input);
+    backdrop-filter: var(--glass-blur-md);
+    -webkit-backdrop-filter: var(--glass-blur-md);
+    border: var(--glass-border);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-subtle);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+  }
+
+  .psx-input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .psx-input:focus {
+    border-color: var(--psx-deep-jade);
+    box-shadow: var(--focus-ring-primary);
+  }
+
+  .psx-search-pill {
+    width: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg-input);
+    border: 1px solid var(--color-border-base);
+    color: var(--color-text-primary);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .psx-search-pill::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .psx-search-pill:focus {
+    border-color: var(--psx-deep-jade);
+  }
+
+  .dark .psx-search-pill {
+    border-color: rgba(221, 213, 201, 0.20);
+  }
+}

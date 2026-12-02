@@ -1,0 +1,164 @@
+/* ==========================================================================
+   PSXpert Design System — Color Tokens
+   Source of truth for light ("Warm Parchment Glass") & dark ("Obsidian Glass")
+   ========================================================================== */
+
+:root {
+  /* --- Core Brand & Accent Palette --- */
+  --psx-warm-parchment: #F4EFE6;
+  --psx-soft-ivory: #FFFCF6;
+  --psx-sandstone: #E7E0D5;
+  --psx-sandstone-deep: #EFE8DC;
+  --psx-charcoal: #252A2B;
+  --psx-warm-gray: #77736C;
+  --psx-warm-gray-subtle: #969188;
+  --psx-border-warm: #DDD5C9;
+
+  --psx-royal-plum: #694E7A;
+  --psx-royal-plum-dark: #543B63;
+  --psx-royal-plum-deep: #432d50;
+  --psx-royal-plum-light: #A888BF;
+
+  --psx-deep-jade: #2F7D68;
+  --psx-deep-jade-dark: #236353;
+  --psx-deep-jade-forest: #1F5C4C;
+  --psx-deep-jade-deep: #1a4d40;
+  --psx-deep-jade-light: #3DA88D;
+
+  --psx-burnished-copper: #C47C4F;
+  --psx-burnished-copper-light: #DB8C5A;
+
+  /* --- Dark Surface Neutrals --- */
+  --psx-obsidian-canvas: #141718;
+  --psx-obsidian-deep: #141617;
+  --psx-obsidian-card: #1C2022;
+  --psx-obsidian-elevated: #252A2C;
+  --psx-dark-muted: #9E988E;
+  --psx-dark-subtle: #736E66;
+
+  /* --- Semantic Theme Variables (Light Mode Default) --- */
+  --color-primary: var(--psx-deep-jade);
+  --color-primary-hover: var(--psx-deep-jade-dark);
+  --color-primary-deep: var(--psx-deep-jade-forest);
+  --color-primary-text-on: #FFFFFF;
+
+  --color-secondary: var(--psx-royal-plum);
+  --color-secondary-hover: var(--psx-royal-plum-dark);
+  --color-secondary-text-on: #FFFFFF;
+
+  --color-accent: var(--psx-burnished-copper);
+
+  --color-background: var(--psx-warm-parchment);
+  --color-background-secondary: var(--psx-sandstone);
+  --color-surface: var(--psx-soft-ivory);
+  --color-surface-sunken: var(--psx-sandstone-deep);
+  --color-surface-hover: rgba(231, 224, 213, 0.50);
+
+  --color-card: rgba(255, 252, 246, 0.72);
+  --color-card-elevated: rgba(255, 252, 246, 0.88);
+  --color-card-subtle: rgba(231, 224, 213, 0.55);
+
+  --color-text-primary: var(--psx-charcoal);
+  --color-text-secondary: var(--psx-warm-gray);
+  --color-text-muted: var(--psx-warm-gray-subtle);
+
+  --color-border-base: var(--psx-border-warm);
+  --color-border-glass: rgba(221, 213, 201, 0.80);
+  --color-divider: rgba(221, 213, 201, 0.60);
+
+  /* --- Financial & Status Semantics --- */
+  --color-success: #287A50;
+  --color-warning: #B88732;
+  --color-danger: #C64C4C;
+
+  --color-bullish: #287A50;
+  --color-bearish: #C64C4C;
+  --color-neutral-state: #77736C;
+
+  --color-bullish-bg: rgba(40, 122, 80, 0.12);
+  --color-bullish-border: rgba(40, 122, 80, 0.25);
+  --color-bearish-bg: rgba(198, 76, 76, 0.12);
+  --color-bearish-border: rgba(198, 76, 76, 0.25);
+  --color-warning-bg: rgba(184, 135, 50, 0.14);
+  --color-warning-border: rgba(184, 135, 50, 0.28);
+  --color-primary-tint: rgba(47, 125, 104, 0.12);
+  --color-primary-border: rgba(47, 125, 104, 0.25);
+  --color-secondary-tint: rgba(105, 78, 122, 0.12);
+  --color-secondary-border: rgba(105, 78, 122, 0.25);
+  --color-accent-tint: rgba(196, 124, 79, 0.14);
+  --color-accent-border: rgba(196, 124, 79, 0.30);
+
+  /* --- Brand Gradients --- */
+  --gradient-primary: linear-gradient(135deg, #2F7D68 0%, #236353 100%);
+  --gradient-primary-action: linear-gradient(to right, #2F7D68, #236353);
+  --gradient-primary-nav: linear-gradient(to right, #2F7D68, #1F5C4C);
+  --gradient-secondary: linear-gradient(135deg, #694E7A 0%, #543B63 100%);
+  --gradient-bullish: linear-gradient(to right, #287A50, #1F5C4C);
+  --gradient-bearish: linear-gradient(to right, #C64C4C, #A03838);
+
+  --gradient-canvas:
+    radial-gradient(1200px 800px at 85% -50px, rgba(255, 252, 246, 0.95), transparent 70%),
+    radial-gradient(1000px 600px at 15% 100px, rgba(231, 224, 213, 0.50), transparent 60%);
+
+  /* --- Legacy Token Aliases (Backwards Compatibility) --- */
+  --theme-bg: var(--color-background);
+  --theme-bg-soft: var(--color-surface);
+  --theme-bg-sandstone: var(--color-background-secondary);
+  --theme-bg-card: var(--color-card);
+  --theme-bg-elevated: var(--color-card-elevated);
+  --theme-bg-subtle: var(--color-card-subtle);
+  --theme-border: var(--color-border-base);
+  --theme-border-glass: var(--color-border-glass);
+  --theme-fg: var(--color-text-primary);
+  --theme-fg-muted: var(--color-text-secondary);
+  --theme-fg-subtle: var(--color-text-muted);
+  --theme-plum: var(--color-secondary);
+  --theme-jade: var(--color-primary);
+  --theme-copper: var(--color-accent);
+  --theme-positive: var(--color-bullish);
+  --theme-negative: var(--color-bearish);
+  --theme-warning: var(--color-warning);
+
+  color-scheme: light;
+}
+
+.dark {
+  --color-primary: var(--psx-deep-jade-light);
+  --color-primary-hover: var(--psx-deep-jade);
+  --color-secondary: #8E6DA3;
+  --color-secondary-hover: var(--psx-royal-plum);
+  --color-accent: var(--psx-burnished-copper-light);
+
+  --color-background: var(--psx-obsidian-canvas);
+  --color-background-secondary: var(--psx-obsidian-elevated);
+  --color-surface: var(--psx-obsidian-card);
+  --color-surface-sunken: var(--psx-obsidian-deep);
+  --color-surface-hover: rgba(37, 42, 44, 0.60);
+
+  --color-card: rgba(28, 32, 34, 0.75);
+  --color-card-elevated: rgba(37, 42, 44, 0.88);
+  --color-card-subtle: rgba(28, 32, 34, 0.55);
+
+  --color-text-primary: var(--psx-warm-parchment);
+  --color-text-secondary: var(--psx-dark-muted);
+  --color-text-muted: var(--psx-dark-subtle);
+
+  --color-border-base: rgba(221, 213, 201, 0.16);
+  --color-border-glass: rgba(221, 213, 201, 0.18);
+  --color-divider: rgba(221, 213, 201, 0.15);
+
+  --color-success: #34A86E;
+  --color-warning: #D9A03B;
+  --color-danger: #E05C5C;
+
+  --color-bullish: #34A86E;
+  --color-bearish: #E05C5C;
+  --color-neutral-state: var(--psx-dark-muted);
+
+  --gradient-canvas:
+    radial-gradient(1200px 800px at 85% -50px, rgba(37, 42, 44, 0.60), transparent 70%),
+    radial-gradient(1000px 600px at 15% 100px, rgba(20, 23, 24, 0.80), transparent 60%);
+
+  --theme-secondary-accent: var(--psx-royal-plum-light);
+  color-scheme: dark;
+}

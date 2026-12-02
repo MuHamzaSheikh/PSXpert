@@ -423,12 +423,16 @@ export const MarketAnalysisPage: React.FC = () => {
 
   return (
     <div className="space-y-5 max-w-7xl mx-auto animate-in fade-in duration-300">
-      {/* 1. Top Stock Search & Selection Bar (No hardcoded default) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 backdrop-blur-xl border border-[#DDD5C9]/85 dark:border-[#DDD5C9]/20 shadow-sm">
+      {/* 1. Top Stock Search & Selection Bar (No hardcoded default).
+          `relative z-30`: this bar uses backdrop-blur, which makes it its own stacking context.
+          Without an explicit z-index it paints *below* the later-in-DOM workspace cards, so the
+          dropdown (even with z-50 inside it) was trapped underneath them. Raising the whole bar
+          above its following siblings fixes the layering at the root. */}
+      <div className="relative z-30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 glass-card">
         {/* Searchable stock selector */}
-        <div className="relative flex-1 max-w-md" ref={stockDropdownRef}>
+        <div className="relative flex-1 max-w-md min-w-0" ref={stockDropdownRef}>
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#77736C]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-fg-muted z-10 pointer-events-none" />
             <input
               type="text"
               placeholder="Search 500+ PSX stocks (e.g. OGDC, MEBL, SYS, LUCK)..."
@@ -438,12 +442,20 @@ export const MarketAnalysisPage: React.FC = () => {
                 setStockSearchQuery(e.target.value);
                 setIsStockDropdownOpen(true);
               }}
-              className="w-full pl-10 pr-10 py-2 rounded-xl bg-white/70 dark:bg-[#141617]/70 border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-xs sm:text-sm text-[#252A2B] dark:text-[#F4EFE6] outline-none focus:border-[#2F7D68]"
+              onKeyDown={e => {
+                if (e.key === 'Escape') setIsStockDropdownOpen(false);
+              }}
+              role="combobox"
+              aria-expanded={isStockDropdownOpen}
+              aria-controls="analysis-stock-listbox"
+              aria-autocomplete="list"
+              className="psx-input rounded-xl pl-10 pr-10 py-2 text-xs sm:text-sm"
             />
             {stockSearchQuery && (
               <button
                 onClick={() => setStockSearchQuery('')}
-                className="absolute right-3 top-2.5 text-[#77736C] hover:text-[#252A2B]"
+                aria-label="Clear search"
+                className="absolute right-3 top-2.5 text-fg-muted hover:text-fg transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -452,32 +464,38 @@ export const MarketAnalysisPage: React.FC = () => {
 
           {/* Autocomplete Dropdown */}
           {isStockDropdownOpen && (
-            <div className="absolute top-full left-0 right-0 mt-2 max-h-64 overflow-y-auto rounded-2xl bg-[#FFFCF6] dark:bg-[#1C2022] border border-[#DDD5C9] dark:border-[#DDD5C9]/20 shadow-2xl p-2 z-50">
+            <div
+              id="analysis-stock-listbox"
+              role="listbox"
+              className="psx-dropdown absolute top-full left-0 right-0 mt-2 max-h-[min(16rem,50vh)] overflow-y-auto overscroll-contain p-2 z-50"
+            >
               {filteredStocks.length === 0 ? (
-                <div className="p-3 text-center text-xs text-[#77736C]">
+                <div className="p-3 text-center text-xs text-fg-muted">
                   No matching PSX stocks found
                 </div>
               ) : (
                 filteredStocks.map(stock => (
                   <div
                     key={stock.symbol}
+                    role="option"
+                    aria-selected={stock.symbol === selectedStock}
                     onClick={() => handleSelectStock(stock.symbol)}
-                    className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#E7E0D5]/50 dark:hover:bg-[#252A2C] cursor-pointer transition-colors"
+                    className="psx-dropdown-item flex items-center justify-between gap-3 p-2.5"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] flex items-center justify-center font-mono font-bold text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 shrink-0 rounded-lg bg-primary/15 text-primary dark:text-[var(--psx-deep-jade-light)] flex items-center justify-center font-mono font-bold text-xs">
                         {stock.symbol.slice(0, 3)}
                       </div>
-                      <div>
-                        <div className="font-mono font-black text-xs text-[#252A2B] dark:text-[#F4EFE6]">
+                      <div className="min-w-0">
+                        <div className="font-mono font-black text-xs text-fg">
                           {stock.symbol}
                         </div>
-                        <div className="text-[11px] text-[#77736C] truncate max-w-[200px]">
+                        <div className="text-[11px] text-fg-muted truncate max-w-[200px]">
                           {stock.company_name}
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs font-mono font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+                    <span className="shrink-0 text-xs font-mono font-semibold text-fg">
                       PKR {stock.close?.toFixed(2)}
                     </span>
                   </div>
@@ -487,21 +505,22 @@ export const MarketAnalysisPage: React.FC = () => {
           )}
         </div>
 
+
         {/* Selected Stock Summary Pill */}
         {selectedStock ? (
           <div className="flex items-center gap-3">
             <div className="text-right">
               <div className="flex items-center gap-2 justify-end">
-                <span className="font-mono font-black text-base sm:text-lg text-[#252A2B] dark:text-[#F4EFE6]">
+                <span className="font-mono font-black text-base sm:text-lg text-fg">
                   {selectedStock}
                 </span>
-                <span className="text-xs text-[#77736C] truncate max-w-[150px] hidden md:inline">
+                <span className="text-xs text-fg-muted truncate max-w-[150px] hidden md:inline">
                   {selectedCompanyInfo?.company_name}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 justify-end font-mono text-xs font-bold">
-                <span className="text-[#252A2B] dark:text-[#F4EFE6]">PKR {lastPrice.toFixed(2)}</span>
-                <span className={isUp ? 'text-[#287A50]' : 'text-[#C64C4C]'}>
+                <span className="text-fg">PKR {lastPrice.toFixed(2)}</span>
+                <span className={isUp ? 'text-bull' : 'text-bear'}>
                   ({isUp ? '+' : ''}{priceChange.toFixed(2)})
                 </span>
               </div>
@@ -520,7 +539,7 @@ export const MarketAnalysisPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <div className="text-xs font-semibold text-[#77736C] dark:text-[#9E988E] flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-fg-muted flex items-center gap-1.5">
             <AlertCircle className="w-4 h-4 text-amber-500" />
             <span>Select any PSX stock above to load live chart</span>
           </div>
@@ -530,25 +549,25 @@ export const MarketAnalysisPage: React.FC = () => {
       {/* 2. Empty State when NO Stock is Selected */}
       {!selectedStock ? (
         <Card className="p-12 text-center space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] flex items-center justify-center mx-auto shadow-md">
+          <div className="w-16 h-16 rounded-3xl bg-primary/15 text-primary dark:text-[var(--psx-deep-jade-light)] flex items-center justify-center mx-auto shadow-md">
             <LineChart className="w-8 h-8" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <h2 className="text-xl font-black text-[#252A2B] dark:text-[#F4EFE6]">
+            <h2 className="text-xl font-black text-fg">
               Unified AI Stock Analysis Workspace
             </h2>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-xs text-fg-muted leading-relaxed">
               Select any of the 506 listed Pakistan Stock Exchange companies to plot its live candlestick chart, execute natural language indicator commands, test predictions with the Disconfirmation Agent, and monitor autonomous exchange feeds.
             </p>
           </div>
 
           <div className="pt-3 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-xs font-semibold text-[#77736C]">Popular Equities:</span>
+            <span className="text-xs font-semibold text-fg-muted">Popular Equities:</span>
             {['OGDC', 'MEBL', 'SYS', 'LUCK', 'ENGRO', 'HUBC', 'TRG'].map(sym => (
               <button
                 key={sym}
                 onClick={() => handleSelectStock(sym)}
-                className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#FFFCF6] dark:bg-[#1C2022] hover:bg-[#2F7D68]/15 hover:border-[#2F7D68] border border-[#DDD5C9] text-[#252A2B] dark:text-[#F4EFE6] transition-all cursor-pointer shadow-xs"
+                className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-surface hover:bg-primary/15 hover:border-primary border border-border text-fg transition-all cursor-pointer shadow-xs"
               >
                 {sym}
               </button>
@@ -560,22 +579,22 @@ export const MarketAnalysisPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* LEFT SIDE: Interactive Stock Chart & Forecasts (7 Cols) */}
           <div className="lg:col-span-7 space-y-4">
-            <Card className="p-4 sm:p-5 shadow-card space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+            <Card className="p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-divider">
                 <div className="flex items-center gap-2">
-                  <LineChart className="w-4 h-4 text-[#2F7D68]" />
-                  <h3 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-[#252A2B] dark:text-[#F4EFE6]">
+                  <LineChart className="w-4 h-4 text-primary" />
+                  <h3 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-fg">
                     {selectedStock} Financial Chart
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono text-[#77736C]">
+                <span className="text-[10px] font-mono text-fg-muted">
                   {activeIndicators.length} Dynamic Overlays
                 </span>
               </div>
 
               {chartLoading ? (
-                <div className="h-[440px] flex flex-col items-center justify-center text-[#77736C] space-y-2">
-                  <RefreshCw className="w-6 h-6 animate-spin text-[#2F7D68]" />
+                <div className="h-[440px] flex flex-col items-center justify-center text-fg-muted space-y-2">
+                  <RefreshCw className="w-6 h-6 animate-spin text-primary" />
                   <span className="text-xs">Fetching authentic OHLCV candlesticks...</span>
                 </div>
               ) : ohlcv?.candles && ohlcv.candles.length > 0 ? (
@@ -589,7 +608,7 @@ export const MarketAnalysisPage: React.FC = () => {
                   onRemoveIndicator={handleRemoveIndicator}
                 />
               ) : (
-                <div className="h-[440px] flex items-center justify-center text-[#77736C] text-xs">
+                <div className="h-[440px] flex items-center justify-center text-fg-muted text-xs">
                   No historical candlestick bars available for {selectedStock}.
                 </div>
               )}
@@ -607,15 +626,15 @@ export const MarketAnalysisPage: React.FC = () => {
 
           {/* RIGHT SIDE: AI Workspace (Chat Copilot & Autonomous Feed Tabs) (5 Cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <Card className="p-0 overflow-hidden shadow-card flex flex-col h-[720px]">
+            <Card className="p-0 overflow-hidden flex flex-col h-[720px]">
               {/* Workspace Header with Sub-tabs */}
-              <div className="p-3 border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 flex items-center justify-between bg-[#FFFCF6]/90 dark:bg-[#1C2022]/90">
+              <div className="p-3 border-b border-divider flex items-center justify-between bg-surface/90">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setActiveSideTab('copilot')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all ${activeSideTab === 'copilot'
-                        ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-xs'
-                        : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${activeSideTab === 'copilot'
+                        ? 'psx-nav-pill-active shadow-xs'
+                        : 'text-fg-muted hover:text-fg'
                       }`}
                   >
                     <Bot className="w-3.5 h-3.5" />
@@ -624,9 +643,9 @@ export const MarketAnalysisPage: React.FC = () => {
 
                   <button
                     onClick={() => setActiveSideTab('intelligence_feed')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all ${activeSideTab === 'intelligence_feed'
-                        ? 'bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] text-white shadow-xs'
-                        : 'text-[#77736C] hover:text-[#252A2B] dark:hover:text-[#F4EFE6]'
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${activeSideTab === 'intelligence_feed'
+                        ? 'psx-nav-pill-active shadow-xs'
+                        : 'text-fg-muted hover:text-fg'
                       }`}
                   >
                     <Radio className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />
@@ -658,7 +677,7 @@ export const MarketAnalysisPage: React.FC = () => {
                             className={`flex gap-2.5 max-w-full ${isUser ? 'ml-auto flex-row-reverse' : ''}`}
                           >
                             <div
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0 ${isUser ? 'bg-[#77736C]' : 'bg-[#2F7D68]'
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0 ${isUser ? 'bg-fg-muted' : 'bg-primary'
                                 }`}
                             >
                               {isUser ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
@@ -666,9 +685,10 @@ export const MarketAnalysisPage: React.FC = () => {
 
                             <div className="space-y-1.5 max-w-[90%]">
                               <div
+                                style={isUser ? { background: 'var(--gradient-secondary)' } : undefined}
                                 className={`p-3.5 rounded-2xl text-xs leading-relaxed ${isUser
-                                    ? 'bg-gradient-to-r from-[#694E7A] to-[#543B63] text-white font-medium rounded-tr-sm shadow-xs'
-                                    : 'bg-[#FFFCF6] dark:bg-[#141718] border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#252A2B] dark:text-[#F4EFE6] rounded-tl-sm'
+                                    ? 'text-white font-medium rounded-tr-sm shadow-xs'
+                                    : 'bg-surface border border-border text-fg rounded-tl-sm'
                                   }`}
                               >
                                 {!isUser && isLastAssistantMessage && !msg.disconfirmationData ? (
@@ -684,13 +704,13 @@ export const MarketAnalysisPage: React.FC = () => {
                               </div>
 
                               {msg.actionTaken && (
-                                <div className="text-[10px] font-mono text-[#2F7D68] px-1 font-bold flex items-center gap-1">
+                                <div className="text-[10px] font-mono text-primary px-1 font-bold flex items-center gap-1">
                                   <CheckCircle2 className="w-3 h-3" />
                                   <span>Action Executed: {msg.actionTaken}</span>
                                 </div>
                               )}
 
-                              <div className="text-[10px] text-[#77736C] px-1">
+                              <div className="text-[10px] text-fg-muted px-1">
                                 {msg.timestamp}
                               </div>
                             </div>
@@ -700,11 +720,11 @@ export const MarketAnalysisPage: React.FC = () => {
 
                       {isTyping && (
                         <div className="flex gap-2.5 max-w-[80%]">
-                          <div className="w-7 h-7 rounded-full bg-[#2F7D68] text-white flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center">
                             <Bot className="w-3.5 h-3.5 animate-spin" />
                           </div>
-                          <div className="p-3 rounded-2xl bg-[#FFFCF6] border border-[#DDD5C9] text-xs text-[#77736C] flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#2F7D68] animate-ping" />
+                          <div className="p-3 rounded-2xl bg-surface border border-border text-xs text-fg-muted flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
                             <span>Executing quantitative models &amp; backtesting regime analogs...</span>
                           </div>
                         </div>
@@ -713,9 +733,9 @@ export const MarketAnalysisPage: React.FC = () => {
                     </div>
 
                     {/* Quick Action Suggestion Chips */}
-                    <div className="p-2.5 border-t border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 bg-[#E7E0D5]/30 dark:bg-[#252A2C]/30 space-y-1.5">
-                      <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#77736C] dark:text-[#9E988E] px-1">
-                        <Sparkles className="w-3 h-3 text-[#2F7D68]" />
+                    <div className="p-2.5 border-t border-divider bg-bg-elevated/30 space-y-1.5">
+                      <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-fg-muted px-1">
+                        <Sparkles className="w-3 h-3 text-primary" />
                         <span>Quick Actions &amp; Prompts:</span>
                       </div>
                       <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
@@ -723,7 +743,7 @@ export const MarketAnalysisPage: React.FC = () => {
                           <button
                             key={s.label}
                             onClick={() => handleSendMessage(s.prompt)}
-                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FFFCF6] dark:bg-[#1C2022] hover:bg-[#2F7D68]/15 hover:border-[#2F7D68] border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#252A2B] dark:text-[#F4EFE6] transition-all cursor-pointer shadow-2xs"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface hover:bg-primary/15 hover:border-primary border border-border text-fg transition-all cursor-pointer shadow-2xs"
                           >
                             {s.label}
                           </button>
@@ -732,7 +752,7 @@ export const MarketAnalysisPage: React.FC = () => {
                     </div>
 
                     {/* Input Form */}
-                    <div className="p-3 border-t border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 bg-[#FFFCF6]/90 dark:bg-[#1C2022]/90">
+                    <div className="p-3 border-t border-divider bg-surface/90">
                       <form
                         onSubmit={e => {
                           e.preventDefault();
@@ -745,12 +765,12 @@ export const MarketAnalysisPage: React.FC = () => {
                           placeholder={`Ask AI about ${selectedStock} or instruct chart modifications...`}
                           value={chatInput}
                           onChange={e => setChatInput(e.target.value)}
-                          className="flex-1 px-3.5 py-2 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-white dark:bg-[#141617] text-xs text-[#252A2B] dark:text-[#F4EFE6] outline-none focus:border-[#2F7D68]"
+                          className="psx-search-pill flex-1 px-3.5 py-2 text-xs"
                         />
                         <button
                           type="submit"
                           disabled={!chatInput.trim() || isTyping}
-                          className="p-2 rounded-full bg-gradient-to-r from-[#2F7D68] to-[#1F5C4C] hover:from-[#1F5C4C] text-white disabled:opacity-40 transition-all shadow-xs cursor-pointer"
+                          className="p-2 rounded-full psx-btn psx-btn-primary disabled:opacity-40 cursor-pointer"
                         >
                           <Send className="w-4 h-4" />
                         </button>
@@ -760,14 +780,14 @@ export const MarketAnalysisPage: React.FC = () => {
                   ) : (
                   /* TAB 2: Live Autonomous Exchange Feed View */
                   <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+                    <div className="flex items-center justify-between pb-2 border-b border-divider">
                       <div className="flex items-center gap-2">
                         <Radio className="w-4 h-4 text-emerald-500 animate-pulse" />
-                        <span className="font-extrabold text-xs text-[#252A2B] dark:text-[#F4EFE6] uppercase tracking-wider">
+                        <span className="font-extrabold text-xs text-fg uppercase tracking-wider">
                           Real-Time Autonomous Events
                         </span>
                       </div>
-                      <span className="text-[10px] text-[#77736C]">Live DPS &amp; Meta-Models</span>
+                      <span className="text-[10px] text-fg-muted">Live DPS &amp; Meta-Models</span>
                     </div>
 
                     <div className="space-y-2.5">
@@ -781,32 +801,32 @@ export const MarketAnalysisPage: React.FC = () => {
                             setActiveSideTab('copilot');
                             handleSendMessage(`Evaluate recent event: ${item.title}`);
                           }}
-                          className="p-3 rounded-2xl bg-[#FFFCF6]/90 dark:bg-[#141617]/90 border border-[#DDD5C9]/80 dark:border-[#DDD5C9]/20 hover:border-[#2F7D68]/50 transition-all cursor-pointer shadow-xs space-y-1.5"
+                          className="p-3 rounded-2xl bg-surface/90 border border-border hover:border-primary/50 transition-all cursor-pointer shadow-xs space-y-1.5"
                         >
                           <div className="flex items-center justify-between text-[10px]">
                             <div className="flex items-center gap-1.5">
                               {item.symbol && (
-                                <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D]">
+                                <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-primary/15 text-primary dark:text-[var(--psx-deep-jade-light)]">
                                   {item.symbol}
                                 </span>
                               )}
-                              <span className="font-semibold text-[#77736C]">{item.category}</span>
+                              <span className="font-semibold text-fg-muted">{item.category}</span>
                             </div>
-                            <span className="text-[#77736C] flex items-center gap-1">
+                            <span className="text-fg-muted flex items-center gap-1">
                               <Clock className="w-3 h-3" />
                               {item.timestamp}
                             </span>
                           </div>
 
-                          <div className="font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6]">
+                          <div className="font-bold text-xs text-fg">
                             {item.title}
                           </div>
 
-                          <div className="text-[11px] text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+                          <div className="text-[11px] text-fg-muted leading-relaxed">
                             {item.summary}
                           </div>
 
-                          <div className="pt-1 flex items-center justify-between text-[10px] text-[#2F7D68] font-bold">
+                          <div className="pt-1 flex items-center justify-between text-[10px] text-primary font-bold">
                             <span>Analyze in Copilot &rarr;</span>
                             <span
                               className={`px-1.5 py-0.5 rounded-full ${item.impact === 'BULLISH'

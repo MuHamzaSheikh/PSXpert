@@ -1,0 +1,71 @@
+/* ==========================================================================
+   PSXpert Component Styling — Navigation, Header & Status Strip
+   ========================================================================== */
+
+@layer components {
+  .psx-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    background: var(--glass-bg-header);
+    backdrop-filter: var(--glass-blur-xl);
+    -webkit-backdrop-filter: var(--glass-blur-xl);
+    border-bottom: 1px solid var(--color-divider);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  .psx-nav-track {
+    background: var(--glass-bg-nav-track);
+    backdrop-filter: var(--glass-blur-md);
+    -webkit-backdrop-filter: var(--glass-blur-md);
+    border: var(--glass-border-subtle);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  .psx-nav-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .psx-nav-pill:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+  }
+
+  .psx-nav-pill-active {
+    background: var(--gradient-primary-nav);
+    color: #FFFFFF;
+    font-weight: var(--font-weight-bold);
+    box-shadow: 0 4px 6px -1px rgba(47, 125, 104, 0.25);
+  }
+
+  .glass-nav-active {
+    background: var(--gradient-secondary);
+    color: #FFFFFF !important;
+    box-shadow: var(--shadow-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .psx-tab-track {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: rgba(231, 224, 213, 0.55);
+    border: 1px solid rgba(221, 213, 201, 0.70);
+  }
+  .dark .psx-tab-track {
+    background: rgba(37, 42, 44, 0.75);
+    border-color: rgba(221, 213, 201, 0.18);
+  }
+}

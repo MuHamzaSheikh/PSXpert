@@ -62,9 +62,9 @@ export const SettingsPage: React.FC = () => {
       <form onSubmit={handleSave} className="space-y-6">
         {/* Appearance Card */}
         <Card className="p-6 space-y-5">
-          <div className="flex items-center gap-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-3">
+          <div className="flex items-center gap-2 border-b border-divider pb-3">
             <Sun className="w-4 h-4 text-amber-500" />
-            <h2 className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">Appearance &amp; Theme</h2>
+            <h2 className="font-bold text-sm text-fg">Appearance &amp; Theme</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -72,8 +72,8 @@ export const SettingsPage: React.FC = () => {
               onClick={() => setTheme('light')}
               className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
                 theme === 'light'
-                  ? 'border-[#694E7A] bg-[#694E7A]/10 shadow-sm'
-                  : 'border-[#DDD5C9] bg-[#FFFCF6]/80 hover:bg-[#FFFCF6]'
+                  ? 'border-secondary bg-royal-plum/10 shadow-sm'
+                  : 'border-border bg-[var(--glass-bg-input)] hover:bg-surface'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -81,44 +81,44 @@ export const SettingsPage: React.FC = () => {
                   <Sun className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6]">Warm Glassmorphism Ivory</div>
-                  <div className="text-[11px] text-[#77736C] dark:text-[#9E988E]">Soft parchment canvas &amp; amber warmth</div>
+                  <div className="font-bold text-xs text-fg">Warm Glassmorphism Ivory</div>
+                  <div className="text-[11px] text-fg-muted">Soft parchment canvas &amp; amber warmth</div>
                 </div>
               </div>
-              {theme === 'light' && <CheckCircle2 className="w-4 h-4 text-[#694E7A]" />}
+              {theme === 'light' && <CheckCircle2 className="w-4 h-4 text-secondary" />}
             </div>
 
             <div
               onClick={() => setTheme('dark')}
               className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
                 theme === 'dark'
-                  ? 'border-[#2F7D68] bg-[#2F7D68]/15 shadow-sm'
-                  : 'border-[#DDD5C9] bg-[#FFFCF6]/80 hover:bg-[#FFFCF6]'
+                  ? 'border-deep-jade bg-deep-jade/15 shadow-sm'
+                  : 'border-border bg-[var(--glass-bg-input)] hover:bg-surface'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#2F7D68]/20 text-[#3DA88D] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full bg-deep-jade/20 text-primary flex items-center justify-center">
                   <Moon className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-bold text-xs text-[#252A2B] dark:text-[#F4EFE6]">Trading Terminal Dark</div>
-                  <div className="text-[11px] text-[#77736C] dark:text-[#9E988E]">High-contrast obsidian glass surfaces</div>
+                  <div className="font-bold text-xs text-fg">Trading Terminal Dark</div>
+                  <div className="text-[11px] text-fg-muted">High-contrast obsidian glass surfaces</div>
                 </div>
               </div>
-              {theme === 'dark' && <CheckCircle2 className="w-4 h-4 text-[#2F7D68]" />}
+              {theme === 'dark' && <CheckCircle2 className="w-4 h-4 text-primary" />}
             </div>
           </div>
         </Card>
 
         {/* Backend Endpoint Card */}
         <Card className="p-6 space-y-4">
-          <div className="flex items-center gap-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-3">
-            <Server className="w-4 h-4 text-[#2F7D68]" />
-            <h2 className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">Inference &amp; API Connectivity</h2>
+          <div className="flex items-center gap-2 border-b border-divider pb-3">
+            <Server className="w-4 h-4 text-primary" />
+            <h2 className="font-bold text-sm text-fg">Inference &amp; API Connectivity</h2>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#252A2B] dark:text-[#F4EFE6]">
+            <label className="block text-xs font-semibold text-fg">
               FastAPI Engine Host URL
             </label>
             <Input
@@ -127,7 +127,7 @@ export const SettingsPage: React.FC = () => {
               onChange={e => setApiHost(e.target.value)}
               className="font-mono text-xs"
             />
-            <p className="text-[11px] text-[#77736C] dark:text-[#9E988E]">
+            <p className="text-[11px] text-fg-muted">
               Points to your verified Python backend server delivering 10-session hybrid probabilities and PSX technical features.
             </p>
           </div>
@@ -135,9 +135,9 @@ export const SettingsPage: React.FC = () => {
 
         {/* Risk & Portfolio Optimization Preferences */}
         <Card className="p-6 space-y-4">
-          <div className="flex items-center gap-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-3">
-            <Shield className="w-4 h-4 text-[#694E7A]" />
-            <h2 className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">Risk Tolerance Profiling</h2>
+          <div className="flex items-center gap-2 border-b border-divider pb-3">
+            <Shield className="w-4 h-4 text-secondary" />
+            <h2 className="font-bold text-sm text-fg">Risk Tolerance Profiling</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -147,12 +147,12 @@ export const SettingsPage: React.FC = () => {
                 onClick={() => setRiskProfile(p)}
                 className={`p-3.5 rounded-2xl border cursor-pointer capitalize text-center transition-all ${
                   riskProfile === p
-                    ? 'border-[#2F7D68] bg-[#2F7D68]/15 font-bold text-[#2F7D68] dark:text-[#3DA88D] shadow-xs'
-                    : 'border-[#DDD5C9] bg-[#FFFCF6]/80 text-[#77736C]'
+                    ? 'border-deep-jade bg-deep-jade/15 font-bold text-primary shadow-xs'
+                    : 'border-border bg-[var(--glass-bg-input)] text-fg-muted'
                 }`}
               >
                 <div className="text-xs">{p}</div>
-                <div className="text-[10px] text-[#77736C] dark:text-[#9E988E] mt-0.5">
+                <div className="text-[10px] text-fg-muted mt-0.5">
                   {p === 'conservative' ? 'Max DD < 8%' : p === 'balanced' ? 'Max DD < 15%' : 'Max DD < 25%'}
                 </div>
               </div>

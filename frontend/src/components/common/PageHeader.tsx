@@ -19,18 +19,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   className = '',
 }) => {
   return (
-    <div className={cn("flex flex-col gap-4 border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 pb-5", className)}>
+    <div className={cn('flex flex-col gap-4 border-b border-divider pb-5', className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav className="flex items-center gap-1.5 text-xs text-[#77736C] dark:text-[#9E988E]">
+        <nav className="flex items-center gap-1.5 text-xs text-fg-muted">
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={idx}>
               {idx > 0 && <span className="opacity-50">/</span>}
               {crumb.href ? (
-                <a href={crumb.href} className="hover:text-[#252A2B] dark:hover:text-[#F4EFE6] transition-colors">
+                <a href={crumb.href} className="hover:text-fg transition-colors">
                   {crumb.label}
                 </a>
               ) : (
-                <span className="text-[#252A2B] dark:text-[#F4EFE6] font-medium">{crumb.label}</span>
+                <span className="text-fg font-medium">{crumb.label}</span>
               )}
             </React.Fragment>
           ))}
@@ -40,13 +40,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
               {title}
             </h1>
             {badge}
           </div>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-[#77736C] dark:text-[#9E988E] max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-fg-muted max-w-3xl leading-relaxed">
               {subtitle}
             </p>
           )}

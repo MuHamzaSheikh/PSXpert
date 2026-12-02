@@ -1,0 +1,120 @@
+/* ==========================================================================
+   PSXpert Component Styling — Buttons
+   Placed inside @layer components so Tailwind layout/spacing overrides still win
+   ========================================================================== */
+
+@layer components {
+  .psx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-md);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .psx-btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .psx-btn:active {
+    transform: scale(0.98);
+  }
+
+  .psx-btn:focus-visible {
+    box-shadow: var(--focus-ring-primary);
+  }
+
+  /* Variants */
+  .psx-btn-primary {
+    background: var(--gradient-primary-action);
+    color: var(--color-primary-text-on);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 4px 6px -1px rgba(47, 125, 104, 0.20), 0 2px 4px -2px rgba(47, 125, 104, 0.20);
+  }
+  .psx-btn-primary:hover {
+    background: linear-gradient(to right, var(--psx-deep-jade-dark), var(--psx-deep-jade-deep));
+  }
+
+  .psx-btn-secondary {
+    background: var(--gradient-secondary);
+    color: var(--color-secondary-text-on);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 4px 6px -1px rgba(105, 78, 122, 0.20), 0 2px 4px -2px rgba(105, 78, 122, 0.20);
+  }
+  .psx-btn-secondary:hover {
+    background: linear-gradient(to right, var(--psx-royal-plum-dark), var(--psx-royal-plum-deep));
+  }
+
+  .psx-btn-glass {
+    background: var(--glass-bg-button);
+    backdrop-filter: var(--glass-blur-md);
+    -webkit-backdrop-filter: var(--glass-blur-md);
+    border: var(--glass-border);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-button-glass);
+  }
+  .psx-btn-glass:hover {
+    background: var(--glass-bg-button-hover);
+  }
+
+  .psx-btn-ghost {
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+  .psx-btn-ghost:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+  }
+
+  .psx-btn-outline {
+    background: transparent;
+    border: 1px solid var(--color-border-base);
+    color: var(--color-text-primary);
+  }
+  .psx-btn-outline:hover {
+    background: rgba(231, 224, 213, 0.30);
+  }
+  .dark .psx-btn-outline {
+    border-color: rgba(221, 213, 201, 0.30);
+  }
+  .dark .psx-btn-outline:hover {
+    background: rgba(37, 42, 44, 0.45);
+  }
+
+  .psx-btn-danger {
+    background: #e11d48;
+    color: #ffffff;
+    border: 1px solid rgba(244, 63, 94, 0.30);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  .psx-btn-danger:hover {
+    background: #be123c;
+  }
+
+  /* Pill Action Buttons (Header Refresh / Open Screener / Circular Theme / Settings) */
+  .psx-btn-pill-glass {
+    background: var(--glass-bg-input);
+    backdrop-filter: var(--glass-blur-sm);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    border: 1px solid var(--color-border-base);
+    color: var(--color-text-secondary);
+    border-radius: var(--radius-pill);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .psx-btn-pill-glass:hover {
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+  }
+
+  .glass-jade-btn {
+    background: var(--gradient-primary);
+    color: #FFFFFF !important;
+    box-shadow: var(--shadow-primary);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+  }
+}

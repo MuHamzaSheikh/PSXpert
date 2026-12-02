@@ -155,32 +155,32 @@ export const WatchlistPage: React.FC = () => {
 
       {/* 3. Watchlist Table in Glassmorphism Card */}
       <Card className="p-0 overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-divider flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
-            <h3 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-[#252A2B] dark:text-[#F4EFE6]">
+            <h3 className="font-extrabold text-xs sm:text-sm uppercase tracking-wider text-fg">
               Monitored Equities ({watchlistSymbols.length})
             </h3>
           </div>
-          <span className="text-xs text-[#77736C] dark:text-[#9E988E]">
+          <span className="text-xs text-fg-muted">
             Point-in-Time Exchange Data
           </span>
         </div>
 
         {watchlistRows.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <Star className="w-10 h-10 text-[#77736C] mx-auto opacity-40" />
-            <h4 className="font-bold text-sm text-[#252A2B] dark:text-[#F4EFE6]">
+          <div className="psx-empty-state">
+            <Star className="w-10 h-10 text-fg-muted opacity-40" />
+            <h4 className="font-bold text-sm text-fg">
               Your watchlist is empty
             </h4>
-            <p className="text-xs text-[#77736C] dark:text-[#9E988E] max-w-sm mx-auto">
+            <p className="text-xs text-fg-muted max-w-sm">
               Add PSX symbols above or explore top bullish stocks in the AI Screener.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#E7E0D5]/40 dark:bg-[#252A2C]/50 text-[#77736C] dark:text-[#9E988E] font-semibold text-[11px] uppercase tracking-wider border-b border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15">
+            <table className="psx-table sm:text-sm">
+              <thead className="psx-table-head">
                 <tr>
                   <th className="py-3.5 px-4">Symbol &amp; Company</th>
                   <th className="py-3.5 px-4">Sector</th>
@@ -190,50 +190,48 @@ export const WatchlistPage: React.FC = () => {
                   <th className="py-3.5 px-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DDD5C9]/50 dark:divide-[#DDD5C9]/15">
+              <tbody>
                 {watchlistRows.map(row => {
                   const isUp = (row.pct_change || 0) >= 0;
                   return (
                     <tr
                       key={row.symbol}
                       onClick={() => navigate(`/analysis/${row.symbol}`)}
-                      className="hover:bg-[#E7E0D5]/35 dark:hover:bg-[#252A2C]/40 cursor-pointer transition-colors"
+                      className="psx-table-row cursor-pointer"
                     >
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] flex items-center justify-center font-mono font-bold text-xs flex-shrink-0">
+                          <div className="w-8 h-8 rounded-xl bg-deep-jade/15 text-primary flex items-center justify-center font-mono font-bold text-xs flex-shrink-0">
                             {row.symbol.slice(0, 3)}
                           </div>
                           <div>
-                            <div className="font-black font-mono text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1.5">
+                            <div className="font-black font-mono text-fg flex items-center gap-1.5">
                               <span>{row.symbol}</span>
                               {row.is_shariah && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-[#287A50]/15 text-[#287A50]">
+                                <span className="psx-badge psx-badge-bull text-[9px] px-1.5 py-0.2 font-bold">
                                   Islamic
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#77736C] dark:text-[#9E988E] truncate max-w-[180px]">
+                            <div className="text-[11px] text-fg-muted truncate max-w-[180px]">
                               {row.company_name}
                             </div>
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 text-xs text-[#77736C] dark:text-[#9E988E]">
+                      <td className="py-3.5 px-4 text-xs text-fg-muted">
                         {row.sector}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-[#252A2B] dark:text-[#F4EFE6]">
+                      <td className="py-3.5 px-4 text-right font-mono font-bold text-fg">
                         PKR {row.close?.toFixed(2)}
                       </td>
 
                       <td className="py-3.5 px-4 text-right">
                         <span
-                          className={`inline-flex items-center gap-0.5 font-mono text-xs font-bold px-2 py-0.5 rounded-full border ${
-                            isUp
-                              ? 'bg-[#287A50]/12 text-[#287A50] dark:text-[#34A86E] border-[#287A50]/25'
-                              : 'bg-[#C64C4C]/12 text-[#C64C4C] dark:text-[#E05C5C] border-[#C64C4C]/25'
+                          className={`psx-badge font-mono text-xs font-bold px-2 py-0.5 ${
+                            isUp ? 'psx-badge-bull' : 'psx-badge-bear'
                           }`}
                         >
                           {isUp ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
@@ -253,7 +251,7 @@ export const WatchlistPage: React.FC = () => {
                             e.stopPropagation();
                             removeSymbol(row.symbol);
                           }}
-                          className="p-1.5 rounded-lg text-[#77736C] hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-fg-muted hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
                           title="Remove from Watchlist"
                         >
                           <Trash2 className="w-4 h-4" />

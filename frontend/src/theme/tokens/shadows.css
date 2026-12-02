@@ -1,0 +1,54 @@
+/* ==========================================================================
+   PSXpert Design System — Shadow & Elevation Tokens
+   Soft plum-tinted ambient shadows in Light Mode; deep obsidian elevation in Dark Mode
+   ========================================================================== */
+
+:root {
+  --shadow-subtle: 0 2px 8px -2px rgba(37, 42, 43, 0.03);
+  --shadow-button-glass: 0 4px 12px -2px rgba(37, 42, 43, 0.04);
+
+  --shadow-card:
+    0 10px 30px -5px rgba(105, 78, 122, 0.05),
+    0 4px 12px -2px rgba(37, 42, 43, 0.03);
+
+  --shadow-card-elevated:
+    0 12px 36px -6px rgba(105, 78, 122, 0.08),
+    0 4px 12px -2px rgba(37, 42, 43, 0.04);
+
+  --shadow-glass-panel:
+    0 10px 30px -5px rgba(105, 78, 122, 0.05),
+    0 4px 12px -2px rgba(37, 42, 43, 0.03),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.70);
+
+  --shadow-glass-panel-elevated:
+    0 14px 36px -6px rgba(105, 78, 122, 0.08),
+    0 6px 16px -3px rgba(37, 42, 43, 0.05),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.85);
+
+  --shadow-primary: 0 4px 14px rgba(47, 125, 104, 0.28);
+  --shadow-secondary: 0 4px 14px rgba(105, 78, 122, 0.32);
+
+  --shadow-dropdown:
+    0 20px 25px -5px rgba(37, 42, 43, 0.10),
+    0 8px 10px -6px rgba(37, 42, 43, 0.06);
+
+  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.dark {
+  --shadow-card:
+    0 10px 30px -5px rgba(0, 0, 0, 0.40),
+    0 4px 12px -2px rgba(0, 0, 0, 0.25);
+
+  --shadow-card-elevated:
+    0 14px 36px -6px rgba(0, 0, 0, 0.50),
+    0 4px 12px -2px rgba(0, 0, 0, 0.30);
+
+  --shadow-glass-panel:
+    0 10px 30px -5px rgba(0, 0, 0, 0.40),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.05);
+
+  --shadow-glass-panel-elevated:
+    0 14px 36px -6px rgba(0, 0, 0, 0.50),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.08);
+}

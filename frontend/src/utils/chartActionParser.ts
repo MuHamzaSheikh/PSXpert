@@ -1,4 +1,5 @@
 import { ActiveIndicator } from '@/utils/indicatorMath';
+import { THEME_COLOR_FALLBACKS } from '@/theme/tokens';
 
 export interface ChartAction {
   type: 'ADD_INDICATOR' | 'REMOVE_INDICATOR' | 'MODIFY_INDICATOR' | 'CLEAR_INDICATORS' | 'NONE';
@@ -11,7 +12,7 @@ export interface ChartAction {
   explanation: string;
 }
 
-const COLOR_PALETTE = ['#2F7D68', '#694E7A', '#3B82F6', '#EC4899', '#F59E0B', '#10B981', '#06B6D4'];
+const { indicators } = THEME_COLOR_FALLBACKS;
 
 /**
  * Robust Natural Language Chart Instruction Interpreter.
@@ -176,7 +177,7 @@ export function interpretChartInstruction(
       name: 'RSI',
       category: 'Momentum',
       params: { period },
-      color: '#A855F7',
+      color: indicators.rsi,
       isOverlay: false,
     });
   }
@@ -188,7 +189,7 @@ export function interpretChartInstruction(
       name: 'MACD',
       category: 'Trend',
       params: { fast: 12, slow: 26, signal: 9 },
-      color: '#3B82F6',
+      color: indicators.macd,
       isOverlay: false,
     });
   }
@@ -203,7 +204,7 @@ export function interpretChartInstruction(
       name: 'BB',
       category: 'Volatility',
       params: { period: 20, std: 2 },
-      color: '#3B82F6',
+      color: indicators.bbBand,
       isOverlay: true,
     });
   }
@@ -220,7 +221,7 @@ export function interpretChartInstruction(
       name: 'SMA',
       category: 'Trend',
       params: { period },
-      color: '#2F7D68',
+      color: THEME_COLOR_FALLBACKS.jade,
       isOverlay: true,
     });
   }
@@ -237,7 +238,7 @@ export function interpretChartInstruction(
       name: 'EMA',
       category: 'Trend',
       params: { period },
-      color: '#694E7A',
+      color: THEME_COLOR_FALLBACKS.plum,
       isOverlay: true,
     });
   }
@@ -252,7 +253,7 @@ export function interpretChartInstruction(
       name: 'STOCH',
       category: 'Momentum',
       params: { k: 14, d: 3 },
-      color: '#06B6D4',
+      color: indicators.stochK,
       isOverlay: false,
     });
   }
@@ -264,7 +265,7 @@ export function interpretChartInstruction(
       name: 'OBV',
       category: 'Volume',
       params: {},
-      color: '#10B981',
+      color: indicators.obv,
       isOverlay: false,
     });
   }
@@ -276,7 +277,7 @@ export function interpretChartInstruction(
       name: 'ATR',
       category: 'Volatility',
       params: { period: 14 },
-      color: '#F59E0B',
+      color: indicators.atr,
       isOverlay: false,
     });
   }

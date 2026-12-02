@@ -262,25 +262,25 @@ export const AssistantPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
       {/* 1. Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-divider pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#252A2B] dark:text-[#F4EFE6]">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
               InvestOPak AI Analyst &amp; Autonomous Feed
             </h1>
             <DemoBadge label="Autonomous Market Intelligence" />
           </div>
-          <p className="text-xs sm:text-sm text-[#77736C] dark:text-[#9E988E] mt-1">
+          <p className="text-xs sm:text-sm text-fg-muted mt-1">
             Grounded reasoning engine wired to the verified 10-session Hybrid Meta-Model with live autonomous analytical telemetry.
           </p>
         </div>
 
         {/* Engine status indicator */}
         <div className="flex items-center gap-2 text-xs">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFCF6] dark:bg-[#1C2022] border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#77736C] dark:text-[#9E988E]">
-            <Cpu className="w-3.5 h-3.5 text-[#2F7D68]" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-border text-fg-muted">
+            <Cpu className="w-3.5 h-3.5 text-primary" />
             <span>
-              Engine: <strong className="text-[#252A2B] dark:text-[#F4EFE6]">Autonomous Grounded AI</strong>
+              Engine: <strong className="text-fg">Autonomous Grounded AI</strong>
             </span>
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
@@ -289,21 +289,21 @@ export const AssistantPage: React.FC = () => {
 
       {/* Active context badge if navigated from screener / details */}
       {currentSymbol && (
-        <div className="p-3 rounded-xl bg-[#2F7D68]/10 border border-[#2F7D68]/20 flex items-center justify-between text-xs">
+        <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#2F7D68]">Active Stock Context:</span>
-            <span className="font-mono font-bold px-2 py-0.5 rounded bg-[#2F7D68]/20 text-[#2F7D68]">
+            <span className="font-semibold text-primary">Active Stock Context:</span>
+            <span className="font-mono font-bold px-2 py-0.5 rounded bg-primary/20 text-primary">
               {currentSymbol}
             </span>
             {stateContext.screenerRank && (
-              <span className="text-[#77736C] dark:text-[#9E988E]">
+              <span className="text-fg-muted">
                 (Screener Rank: #{stateContext.screenerRank})
               </span>
             )}
           </div>
           <button
             onClick={() => setCurrentSymbol(undefined)}
-            className="text-[#77736C] dark:text-[#9E988E] hover:underline text-[11px]"
+            className="text-fg-muted hover:underline text-[11px]"
           >
             Clear Context
           </button>
@@ -314,20 +314,20 @@ export const AssistantPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Autonomous Market Feed (4 cols) */}
         <div className="lg:col-span-4 space-y-4">
-          <Card className="p-4 shadow-card space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15">
+          <Card className="p-4 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-divider">
               <div className="flex items-center gap-2">
-                <Radio className="w-4 h-4 text-[#2F7D68] animate-pulse" />
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#252A2B] dark:text-[#F4EFE6]">
+                <Radio className="w-4 h-4 text-primary animate-pulse" />
+                <h3 className="font-bold text-xs uppercase tracking-wider text-fg">
                   Live Autonomous Feed
                 </h3>
               </div>
-              <span className="text-[10px] bg-[#2F7D68]/15 text-[#2F7D68] dark:text-[#3DA88D] font-bold px-2 py-0.5 rounded-full">
+              <span className="text-[10px] bg-primary/15 text-primary dark:text-[var(--psx-deep-jade-light)] font-bold px-2 py-0.5 rounded-full">
                 Auto Updates
               </span>
             </div>
 
-            <p className="text-[11px] text-[#77736C] dark:text-[#9E988E] leading-relaxed">
+            <p className="text-[11px] text-fg-muted leading-relaxed">
               Real-time events detected autonomously by PSXpert without requiring manual queries:
             </p>
 
@@ -341,32 +341,32 @@ export const AssistantPage: React.FC = () => {
                       handleSend(`Explain the recent autonomous signal detected for ${feed.symbol}`);
                     }
                   }}
-                  className="p-3 rounded-2xl bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border border-[#DDD5C9]/70 dark:border-[#DDD5C9]/15 hover:border-[#2F7D68] hover:shadow-sm cursor-pointer transition-all space-y-1.5"
+                  className="p-3 rounded-2xl bg-surface/80 border border-border hover:border-primary hover:shadow-sm cursor-pointer transition-all space-y-1.5"
                 >
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-mono font-bold text-[#2F7D68] bg-[#2F7D68]/10 px-1.5 py-0.5 rounded">
+                    <span className="font-mono font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
                       {feed.category}
                     </span>
-                    <span className="text-[#77736C] flex items-center gap-1">
+                    <span className="text-fg-muted flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {feed.timestamp}
                     </span>
                   </div>
 
-                  <div className="font-semibold text-xs text-[#252A2B] dark:text-[#F4EFE6] flex items-center gap-1.5">
+                  <div className="font-semibold text-xs text-fg flex items-center gap-1.5">
                     {feed.symbol && (
-                      <span className="text-[#694E7A] dark:text-[#A888BF] font-mono font-bold">
+                      <span className="text-secondary dark:text-[var(--psx-royal-plum-light)] font-mono font-bold">
                         [{feed.symbol}]
                       </span>
                     )}
                     <span className="truncate">{feed.title}</span>
                   </div>
 
-                  <p className="text-[11px] text-[#77736C] dark:text-[#9E988E] line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-fg-muted line-clamp-2 leading-relaxed">
                     {feed.summary}
                   </p>
 
-                  <div className="pt-1 flex items-center justify-between text-[10px] text-[#2F7D68] dark:text-[#3DA88D] font-medium">
+                  <div className="pt-1 flex items-center justify-between text-[10px] text-primary dark:text-[var(--psx-deep-jade-light)] font-medium">
                     <span>Ask assistant about this &rarr;</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </div>
@@ -380,15 +380,15 @@ export const AssistantPage: React.FC = () => {
         <div className="lg:col-span-8 space-y-4">
           {/* Suggested Prompt Chips */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-[#77736C] dark:text-[#9E988E] font-medium flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#2F7D68]" />
+            <span className="text-fg-muted font-medium flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
               <span>Suggested:</span>
             </span>
             {SUGGESTED_PROMPTS.map((prompt, i) => (
               <button
                 key={i}
                 onClick={() => handleSend(prompt)}
-                className="px-3 py-1 rounded-full bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80 border border-[#DDD5C9] hover:border-[#2F7D68] text-[#77736C] hover:text-[#252A2B] transition-colors text-xs text-left"
+                className="px-3 py-1 rounded-full bg-surface/80 border border-border hover:border-primary text-fg-muted hover:text-fg transition-colors text-xs text-left cursor-pointer"
               >
                 {prompt}
               </button>
@@ -396,7 +396,7 @@ export const AssistantPage: React.FC = () => {
           </div>
 
           {/* Main Chat Viewport */}
-          <Card className="p-0 overflow-hidden shadow-card flex flex-col h-[560px]">
+          <Card className="p-0 overflow-hidden flex flex-col h-[560px]">
             {/* Messages Container */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
               {messages.map(msg => {
@@ -408,10 +408,11 @@ export const AssistantPage: React.FC = () => {
                   >
                     {/* Avatar Badge */}
                     <div
+                      style={!isUser ? { background: 'var(--gradient-primary-nav)' } : undefined}
                       className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs ${
                         isUser
-                          ? 'bg-[#77736C]'
-                          : 'bg-gradient-to-br from-[#2F7D68] to-[#1F5C4C] shadow-sm'
+                          ? 'bg-fg-muted'
+                          : 'shadow-sm'
                       }`}
                     >
                       {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
@@ -420,10 +421,11 @@ export const AssistantPage: React.FC = () => {
                     {/* Message Body */}
                     <div className="space-y-2">
                       <div
+                        style={isUser ? { background: 'var(--gradient-secondary)' } : undefined}
                         className={`p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                           isUser
-                            ? 'bg-gradient-to-r from-[#694E7A] to-[#543B63] text-white font-medium rounded-tr-sm shadow-md shadow-[#694E7A]/20'
-                            : 'bg-[#FFFCF6]/90 dark:bg-[#1C2022]/90 border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[#252A2B] dark:text-[#F4EFE6] rounded-tl-sm'
+                            ? 'text-white font-medium rounded-tr-sm shadow-md'
+                            : 'bg-surface/90 border border-border text-fg rounded-tl-sm'
                         }`}
                       >
                         <div className="whitespace-pre-wrap">{msg.text}</div>
@@ -431,8 +433,8 @@ export const AssistantPage: React.FC = () => {
 
                       {/* Evidence & Citations Panel for AI messages */}
                       {!isUser && msg.evidence && msg.evidence.length > 0 && (
-                        <div className="p-3 rounded-2xl border border-[#2F7D68]/25 bg-[#2F7D68]/5 space-y-2 text-xs">
-                          <div className="flex items-center justify-between text-[#2F7D68] dark:text-[#3DA88D] font-bold text-[11px] uppercase tracking-wider">
+                        <div className="p-3 rounded-2xl border border-primary/25 bg-primary/5 space-y-2 text-xs">
+                          <div className="flex items-center justify-between text-primary dark:text-[var(--psx-deep-jade-light)] font-bold text-[11px] uppercase tracking-wider">
                             <span className="flex items-center gap-1">
                               <FileText className="w-3.5 h-3.5" />
                               <span>Retrieved Evidence &amp; Sources ({msg.evidence.length})</span>
@@ -442,18 +444,18 @@ export const AssistantPage: React.FC = () => {
                             )}
                           </div>
 
-                          <div className="space-y-1.5 divide-y divide-[#DDD5C9]/40">
+                          <div className="space-y-1.5 divide-y divide-divider">
                             {msg.evidence.map((ev, idx) => (
                               <div key={idx} className="pt-1.5 first:pt-0 space-y-0.5">
-                                <div className="font-semibold text-[#252A2B] dark:text-[#F4EFE6] flex items-center justify-between">
+                                <div className="font-semibold text-fg flex items-center justify-between">
                                   <span>{ev.title}</span>
                                   {ev.source && (
-                                    <span className="text-[10px] text-[#77736C] font-mono">
+                                    <span className="text-[10px] text-fg-muted font-mono">
                                       [{ev.source}]
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-[#77736C] dark:text-[#9E988E] italic leading-snug">
+                                <p className="text-[11px] text-fg-muted italic leading-snug">
                                   &ldquo;{ev.snippet}&rdquo;
                                 </p>
                               </div>
@@ -462,7 +464,7 @@ export const AssistantPage: React.FC = () => {
                         </div>
                       )}
 
-                      <div className="flex items-center gap-2 text-[10px] text-[#77736C] px-1">
+                      <div className="flex items-center gap-2 text-[10px] text-fg-muted px-1">
                         <span>{msg.timestamp}</span>
                         {!isUser && <span>• PSXpert Autonomous Inference Engine</span>}
                       </div>
@@ -472,19 +474,19 @@ export const AssistantPage: React.FC = () => {
                         <div className="pt-2 flex flex-wrap gap-1.5 animate-in fade-in duration-200">
                           <button
                             onClick={() => handleSend(`What is ${currentSymbol || 'this stock'} probability of moving sideways?`)}
-                            className="px-2.5 py-1 rounded-full bg-[#E7E0D5]/60 dark:bg-[#252A2C] hover:bg-[#2F7D68]/15 border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[11px] font-medium text-[#252A2B] dark:text-[#F4EFE6] transition-colors"
+                            className="px-2.5 py-1 rounded-full bg-bg-elevated/60 hover:bg-primary/15 border border-border text-[11px] font-medium text-fg transition-colors cursor-pointer"
                           >
                             What is sideways probability? &rarr;
                           </button>
                           <button
                             onClick={() => handleSend(`Show observed RSI and moving average momentum values for ${currentSymbol || 'this stock'}`)}
-                            className="px-2.5 py-1 rounded-full bg-[#E7E0D5]/60 dark:bg-[#252A2C] hover:bg-[#2F7D68]/15 border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[11px] font-medium text-[#252A2B] dark:text-[#F4EFE6] transition-colors"
+                            className="px-2.5 py-1 rounded-full bg-bg-elevated/60 hover:bg-primary/15 border border-border text-[11px] font-medium text-fg transition-colors cursor-pointer"
                           >
                             Show RSI &amp; EMA values &rarr;
                           </button>
                           <button
                             onClick={() => handleSend(`Explain top SHAP feature importance for ${currentSymbol || 'this stock'}`)}
-                            className="px-2.5 py-1 rounded-full bg-[#E7E0D5]/60 dark:bg-[#252A2C] hover:bg-[#2F7D68]/15 border border-[#DDD5C9] dark:border-[#DDD5C9]/20 text-[11px] font-medium text-[#252A2B] dark:text-[#F4EFE6] transition-colors"
+                            className="px-2.5 py-1 rounded-full bg-bg-elevated/60 hover:bg-primary/15 border border-border text-[11px] font-medium text-fg transition-colors cursor-pointer"
                           >
                             Explain feature importance &rarr;
                           </button>
@@ -497,11 +499,11 @@ export const AssistantPage: React.FC = () => {
 
               {isTyping && (
                 <div className="flex gap-3 max-w-xl">
-                  <div className="w-8 h-8 rounded-full bg-[#2F7D68] flex items-center justify-center text-white">
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
                     <Bot className="w-4 h-4 animate-spin" />
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#FFFCF6]/80 border border-[#DDD5C9] text-xs text-[#77736C] flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#2F7D68] animate-ping" />
+                  <div className="p-3.5 rounded-2xl bg-surface/80 border border-border text-xs text-fg-muted flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
                     <span>Querying PSX multi-class probability models &amp; exchange records...</span>
                   </div>
                 </div>
@@ -509,7 +511,7 @@ export const AssistantPage: React.FC = () => {
             </div>
 
             {/* Input Bar */}
-            <div className="p-3.5 border-t border-[#DDD5C9]/60 dark:border-[#DDD5C9]/15 bg-[#FFFCF6]/80 dark:bg-[#1C2022]/80">
+            <div className="p-3.5 border-t border-divider bg-surface/80">
               <form
                 onSubmit={e => {
                   e.preventDefault();
@@ -522,12 +524,12 @@ export const AssistantPage: React.FC = () => {
                   placeholder="Ask why a stock ranked first, query sideways probability, or inspect regimes..."
                   value={inputPrompt}
                   onChange={e => setInputPrompt(e.target.value)}
-                  className="flex-1 px-4 py-2.5 rounded-full border border-[#DDD5C9] dark:border-[#DDD5C9]/20 bg-[#FFFCF6] dark:bg-[#1C2022] text-xs sm:text-sm text-[#252A2B] dark:text-[#F4EFE6] placeholder:text-[#77736C] outline-none focus:border-[#2F7D68]"
+                  className="psx-search-pill flex-1 px-4 py-2.5 text-xs sm:text-sm"
                 />
                 <button
                   type="submit"
                   disabled={!inputPrompt.trim() || isTyping}
-                  className="p-2.5 rounded-full bg-gradient-to-r from-[#2F7D68] to-[#236353] hover:from-[#236353] hover:to-[#1a4d40] disabled:opacity-40 text-white font-bold transition-all shadow-md shadow-[#2F7D68]/20"
+                  className="p-2.5 rounded-full psx-btn psx-btn-primary disabled:opacity-40 cursor-pointer"
                   aria-label="Send Message"
                 >
                   <Send className="w-4 h-4" />

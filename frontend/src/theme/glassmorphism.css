@@ -1,0 +1,142 @@
+/* ==========================================================================
+   PSXpert Design System — Centralized Glassmorphism System
+   CRITICAL: Preserves the exact established PSXpert translucent surfaces,
+   backdrop-blur intensities, borders, specular highlights, and layered depth.
+   ========================================================================== */
+
+:root {
+  /* --- Preserved Translucent Surface Backgrounds (Light) --- */
+  --glass-background: rgba(255, 252, 246, 0.72);
+  --glass-bg-card: rgba(255, 252, 246, 0.75);
+  --glass-bg-elevated: rgba(255, 252, 246, 0.88);
+  --glass-bg-dropdown: rgba(255, 252, 246, 0.95);
+  --glass-bg-header: rgba(244, 239, 230, 0.80);
+  --glass-bg-nav-track: rgba(255, 252, 246, 0.65);
+  --glass-bg-input: rgba(255, 252, 246, 0.80);
+  --glass-bg-pill: rgba(255, 252, 246, 0.68);
+  --glass-bg-pill-muted: rgba(255, 252, 246, 0.60);
+  --glass-bg-subtle: rgba(255, 252, 246, 0.60);
+  --glass-bg-button: rgba(255, 252, 246, 0.75);
+  --glass-bg-button-hover: rgba(255, 252, 246, 0.90);
+
+  /* --- Preserved Backdrop Blur Intensities --- */
+  --glass-blur-sm: blur(8px);
+  --glass-blur-md: blur(12px);
+  --glass-blur: blur(16px);
+  --glass-blur-elevated: blur(20px);
+  --glass-blur-xl: blur(24px);
+  --glass-blur-modal: blur(40px);
+
+  /* --- Preserved Glass Borders & Specular Highlights --- */
+  --glass-border: 1px solid rgba(221, 213, 201, 0.85);
+  --glass-border-soft: 1px solid rgba(221, 213, 201, 0.80);
+  --glass-border-subtle: 1px solid rgba(221, 213, 201, 0.70);
+  --glass-border-color: rgba(221, 213, 201, 0.85);
+  --glass-border-subtle-color: rgba(221, 213, 201, 0.70);
+  --glass-specular-highlight: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.80), transparent);
+
+  /* --- Preserved Glass Shadows --- */
+  --glass-shadow: var(--shadow-card);
+  --glass-shadow-elevated: var(--shadow-card-elevated);
+
+  /* --- Modal Backdrop Scrim --- */
+  --glass-scrim: rgba(0, 0, 0, 0.45);
+  --glass-scrim-strong: rgba(0, 0, 0, 0.60);
+}
+
+.dark {
+  /* --- Preserved Translucent Surface Backgrounds (Dark) --- */
+  --glass-background: rgba(28, 32, 34, 0.75);
+  --glass-bg-card: rgba(28, 32, 34, 0.75);
+  --glass-bg-elevated: rgba(28, 32, 34, 0.88);
+  --glass-bg-dropdown: rgba(28, 32, 34, 0.95);
+  --glass-bg-header: rgba(20, 23, 24, 0.80);
+  --glass-bg-nav-track: rgba(28, 32, 34, 0.65);
+  --glass-bg-input: rgba(28, 32, 34, 0.80);
+  --glass-bg-pill: rgba(37, 42, 44, 0.68);
+  --glass-bg-pill-muted: rgba(28, 32, 34, 0.60);
+  --glass-bg-subtle: rgba(28, 32, 34, 0.60);
+  --glass-bg-button: rgba(28, 32, 34, 0.75);
+  --glass-bg-button-hover: rgba(28, 32, 34, 0.90);
+
+  /* --- Preserved Dark Glass Borders & Specular Highlights --- */
+  --glass-border: 1px solid rgba(221, 213, 201, 0.20);
+  --glass-border-soft: 1px solid rgba(221, 213, 201, 0.18);
+  --glass-border-subtle: 1px solid rgba(221, 213, 201, 0.15);
+  --glass-border-color: rgba(221, 213, 201, 0.20);
+  --glass-border-subtle-color: rgba(221, 213, 201, 0.15);
+  --glass-specular-highlight: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+}
+
+@layer components {
+  /* Standard Card Surface (matches Card.tsx frosted={true} elevated={false}) */
+  .glass-card {
+    background: var(--glass-bg-card);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--radius-card);
+  }
+
+  /* Elevated Card Surface (matches Card.tsx elevated={true}) */
+  .glass-card-elevated {
+    background: var(--glass-bg-elevated);
+    backdrop-filter: var(--glass-blur-xl);
+    -webkit-backdrop-filter: var(--glass-blur-xl);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow-elevated);
+    border-radius: var(--radius-card);
+  }
+
+  /* Legacy & Feature Panel Surfaces (exact preservation) */
+  .glass-panel {
+    background: var(--glass-background);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border-soft);
+    box-shadow: var(--shadow-glass-panel);
+    border-radius: var(--radius-panel);
+  }
+
+  .glass-panel-elevated {
+    background: var(--color-card-elevated);
+    backdrop-filter: var(--glass-blur-elevated);
+    -webkit-backdrop-filter: var(--glass-blur-elevated);
+    border: var(--glass-border-soft);
+    box-shadow: var(--shadow-glass-panel-elevated);
+    border-radius: var(--radius-modal);
+  }
+
+  /* Subtle Inner & Chart Viewport Glass (clean, low-glare for readable charts/tables) */
+  .glass-subtle {
+    background: var(--glass-bg-subtle);
+    backdrop-filter: var(--glass-blur-md);
+    -webkit-backdrop-filter: var(--glass-blur-md);
+    border: var(--glass-border-soft);
+    border-radius: var(--radius-card);
+  }
+
+  /* Frosted Pill */
+  .glass-pill {
+    background: var(--glass-bg-pill);
+    backdrop-filter: var(--glass-blur-sm);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    border: 1px solid var(--color-border-base);
+    border-radius: var(--radius-pill);
+  }
+
+  /* Frosted Pill Track (Header nav rail, status pills) */
+  .glass-pill-md {
+    background: var(--glass-bg-nav-track);
+    backdrop-filter: var(--glass-blur-md);
+    -webkit-backdrop-filter: var(--glass-blur-md);
+    border: var(--glass-border-subtle);
+    border-radius: var(--radius-pill);
+  }
+
+  /* Top Specular Reflection Edge */
+  .glass-specular-top {
+    background: var(--glass-specular-highlight);
+  }
+}
