@@ -1,0 +1,22 @@
+{
+  "regenerated_at_utc": "2026-12-02T18:29:29.426963+00:00",
+  "python_executable": "C:\\Users\\malik\\Downloads\\FYP\\PSXPERT\\.venv\\Scripts\\python.exe",
+  "steps_completed": [
+    {
+      "step": "Phase 2: Stratified Human Annotation Batch & IAA Export",
+      "returncode": 0
+    },
+    {
+      "step": "Phases 4-6: Whitelisted Features, Purged Multi-Horizon Excess Targets & Booster Comparison",
+      "returncode": 0
+    }
+  ],
+  "artifact_checksums_sha256": {
+    "data\\cleaned\\financial_news_v2.csv": "02599f0810b6eb6628cf34cfea2c3c52bfabeba7595dc51f185857583c1beb2a",
+    "data\\annotations\\psx_sentiment_annotation_batch.csv": "4d9e0eccd52c738593b2b764cc406fe4d7109b725b4d762c584804cb7771d636",
+    "data\\annotations\\overlap_200_for_iaa.csv": "ee404276ef53d4c8fd1fbb45278ce92504fd02b6f216e15e653990bae7da0603",
+    "reports\\data_quality\\news_scraping_audit.json": "82cace959fcb3aa2d1b7f1d61154a73903588ad58ab34a9e3a114ecaae0115bb",
+    "reports\\model_evaluation\\comprehensive_benchmark_v2.json": "fe94f73ce01249332ecd54f1d322343cd68a6616aed4d81d65f6a4063ad58212",
+    "artifacts\\v2_benchmarks\\best_excess_5d_model.joblib": "738845b9371dfb5c8808265fe6e7a35780713b1b98f4fe10b1bd979f742c0fa0"
+  }
+}

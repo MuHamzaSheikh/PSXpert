@@ -1,411 +1,300 @@
-import re
+"""
+PSXpert Multi-Publisher Financial News & Announcements Scraper (Issues #1-#6, #8).
+- Resilient HTTP fetching with exponential backoff + jitter + failure logging (#8)
+- Trafilatura + publisher-specific extraction rejecting URL-slug headlines (#1, #3)
+- Separate `published_at` (with precision) and `ingested_at` timestamps (#5)
+- Expanded publisher coverage: Dawn Business, Business Recorder, Profit (Pakistan Today),
+  Mettis Global, Express Tribune Business, The News Business, and Official PSX Announcements (#4)
+- Pre-sentiment financial relevance filtering (#2)
+- Canonical URL + date-windowed semantic deduplication (#6)
+"""
+
+from __future__ import annotations
+
+import logging
 import os
-import time
-import requests
-import xml.etree.ElementTree as ET
-from bs4 import BeautifulSoup
-import pandas as pd
-from datetime import datetime
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Dict, Any, Optional
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
-DEFAULT_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-}
+import pandas as pd
 
-SECTOR_KEYWORDS = {
-    "COMMERCIAL BANKS": [
-        r"\bbanks?\b",
-        r"\bcommercial banks?\b",
-        r"\bsbp\b",
-        r"\bstate bank\b",
-        r"\binterest rates?\b",
-        r"\bpolicy rate\b",
-        r"\bmonetary policy\b",
-        r"\bbanking\b",
-        r"\blending\b",
-        r"\bdeposits\b",
-    ],
-    "OIL & GAS / ENERGY": [
-        r"\bpetrol\b",
-        r"\bdiesel\b",
-        r"\bcrude\b",
-        r"\boil\b",
-        r"\bgas\b",
-        r"\blng\b",
-        r"\brefinery\b",
-        r"\bexploration\b",
-        r"\bogdc\b",
-        r"\bpso\b",
-        r"\bppl\b",
-        r"\bfuel\b",
-        r"\benergy\b",
-        r"\bpower tariff\b",
-    ],
-    "CEMENT": [
-        r"\bcement\b",
-        r"\bclinker\b",
-        r"\bconstruction\b",
-        r"\bluck\b",
-        r"\bdgkc\b",
-        r"\bmaple leaf\b",
-    ],
-    "FERTILIZER & AGRICULTURE": [
-        r"\bfertilizers?\b",
-        r"\burea\b",
-        r"\bdap\b",
-        r"\bagriculture\b",
-        r"\bwheat\b",
-        r"\bsugar\b",
-        r"\bcrops?\b",
-        r"\bfarmer\b",
-    ],
-    "AUTOMOBILE": [
-        r"\bcar sales\b",
-        r"\bautomobiles?\b",
-        r"\bvehicles?\b",
-        r"\bpama\b",
-        r"\btractors?\b",
-        r"\bauto\b",
-    ],
-    "TEXTILE": [
-        r"\btextiles?\b",
-        r"\byarn\b",
-        r"\bfabrics?\b",
-        r"\bgarments?\b",
-        r"\bspinning\b",
-        r"\bcotton\b",
-    ],
-    "TECHNOLOGY & TELECOM": [
-        r"\btechnolog(?:y|ies)\b",
-        r"\bit exports\b",
-        r"\btelecom\b",
-        r"\bsoftware\b",
-        r"\bdigital\b",
-        r"\bai\b",
-    ],
-    "PSX / EQUITIES": [
-        r"\bpsx\b",
-        r"\bkse-?100\b",
-        r"\bkse100\b",
-        r"\bstock exchange\b",
-        r"\bshares?\b",
-        r"\bbourse\b",
-        r"\bequities\b",
-        r"\bbullish\b",
-        r"\bbearish\b",
-        r"\bbenchmark\b",
-        r"\btrading\b",
-    ],
-    "ECONOMY & MACRO": [
-        r"\bimf\b",
-        r"\binflation\b",
-        r"\bcpi\b",
-        r"\brupee\b",
-        r"\bpkr\b",
-        r"\bfiscal\b",
-        r"\bgdp\b",
-        r"\bfbr\b",
-        r"\btax\b",
-        r"\bcurrent account\b",
-        r"\bdebt\b",
-        r"\bremittances\b",
-        r"\bpoverty\b",
-        r"\bexport\b",
-        r"\bimport\b",
-    ],
-}
+try:
+    import feedparser
+except ImportError:
+    feedparser = None
+
+from src.scrapers.article_extractor import (
+    extract_article_from_html,
+    is_url_slug_headline,
+    normalize_timestamp_pkt,
+)
+from src.scrapers.http_client import DEFAULT_HEADERS, ResilientHTTPClient
+from src.sentiment.deduplicator import deduplicate_articles
+from src.sentiment.domain_filter import score_financial_relevance
+from src.sentiment.entity_matcher import EntityMatcher
+
+logger = logging.getLogger(__name__)
+
+# Expanded Pakistani Financial Publishers (Issue #4)
+PUBLISHER_RSS_FEEDS: List[Tuple[str, str]] = [
+    ("Dawn Business", "https://www.dawn.com/feeds/business"),
+    ("Business Recorder", "https://www.brecorder.com/feeds/latest-news"),
+    ("Business Recorder Markets", "https://www.brecorder.com/feeds/markets"),
+    ("Profit Pakistan Today", "https://profit.pakistantoday.com.pk/feed/"),
+    ("Mettis Global", "https://mettisglobal.news/feed/"),
+    ("Express Tribune Business", "https://tribune.com.pk/feed/business"),
+    ("The News Business", "https://www.thenews.com.pk/rss/1/3"),
+]
 
 
 class FinancialNewsScraper:
-    def __init__(self, headers: Optional[Dict[str, str]] = None, timeout: int = 15):
-        self.session = requests.Session()
-        self.headers = headers or DEFAULT_HEADERS
-        self.session.headers.update(self.headers)
-        self.timeout = timeout
-        self.symbol_lookup = {}
-        self._load_symbol_lookup()
+    """Resilient multi-publisher financial news & PSX disclosure collector."""
 
-    def _load_symbol_lookup(self):
-        """Loads available company symbols and names from Dataset A if present."""
-        data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
-        profiles_path = os.path.join(data_dir, "psx_companies_directory.csv")
-        if os.path.exists(profiles_path):
-            try:
-                df = pd.read_csv(profiles_path)
-                for _, row in df.iterrows():
-                    sym = str(row["symbol"]).strip().upper()
-                    name = str(row["name"]).strip()
-                    sector = str(row.get("sectorName", "")).strip()
-                    self.symbol_lookup[sym] = {"name": name, "sector": sector}
-            except Exception as e:
-                pass
+    def __init__(
+        self,
+        headers: Optional[Dict[str, str]] = None,
+        timeout: int = 15,
+        max_retries: int = 4,
+        failure_log_path: str = "logs/scraper_failures.jsonl",
+    ) -> None:
+        self.http = ResilientHTTPClient(
+            max_retries=max_retries,
+            timeout=timeout,
+            failure_log_path=failure_log_path,
+            headers=headers or DEFAULT_HEADERS,
+        )
+        self.matcher = EntityMatcher()
 
-    def tag_article(self, headline: str, text: str) -> Dict[str, Any]:
-        """Detects mentioned symbols and assigns relevant market/sector."""
-        combined = f"{headline} {text}"
-        found_symbols = set()
-        detected_sectors = set()
+    def fetch_and_extract_url(
+        self,
+        url: str,
+        publisher: str,
+        rss_headline: Optional[str] = None,
+        rss_description: Optional[str] = None,
+        rss_published_at: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Fetches full HTML for a single URL and extracts verified editorial fields."""
+        resp = self.http.get(url, context={"publisher": publisher})
+        html_text = resp.text if resp is not None else ""
 
-        # Check for KSE100 / PSX
-        if re.search(r"\b(?:kse-?100|kse100|psx|stock market|karachi stock exchange)\b", combined, re.I):
-            found_symbols.add("KSE100")
-            detected_sectors.add("PSX / EQUITIES")
+        extracted = extract_article_from_html(
+            html_text=html_text,
+            url=url,
+            publisher=publisher,
+            rss_headline=rss_headline,
+            rss_description=rss_description,
+            rss_published_at=rss_published_at,
+        )
+        if not extracted["is_real_headline"]:
+            return None
 
-        # Check known symbols & company names
-        for sym, meta in self.symbol_lookup.items():
-            # Check exact ticker word
-            if len(sym) >= 3 and re.search(rf"\b{re.escape(sym)}\b", combined):
-                found_symbols.add(sym)
-                if meta["sector"]:
-                    detected_sectors.add(meta["sector"])
+        combined_text = f"{extracted['headline']}. {extracted['article_text'] or extracted['description']}"
+        matched_tickers = self.matcher.extract_companies(combined_text)
+        matched_sectors = self.matcher.extract_sectors(combined_text)
 
-            # Check company name distinctive keywords
-            c_name = meta["name"]
-            clean_name = re.sub(
-                r"\b(limited|ltd|pakistan|bank|company|corp|corporation)\b",
-                "",
-                c_name,
-                flags=re.I,
-            ).strip()
-            if len(clean_name) >= 5 and re.search(
-                rf"\b{re.escape(clean_name)}\b", combined, re.I
-            ):
-                found_symbols.add(sym)
-                if meta["sector"]:
-                    detected_sectors.add(meta["sector"])
+        rel = score_financial_relevance(
+            headline=extracted["headline"],
+            body_text=extracted["article_text"] or extracted["description"],
+            url=url,
+            matched_tickers=matched_tickers,
+        )
 
-        # Detect general sector from keywords
-        for sector, patterns in SECTOR_KEYWORDS.items():
-            for p in patterns:
-                if re.search(p, combined, re.I):
-                    detected_sectors.add(sector)
-                    break
+        extracted["symbols_mentioned"] = ", ".join(matched_tickers) if matched_tickers else "MARKET_WIDE"
+        extracted["relevant_sector_or_market"] = " | ".join(matched_sectors) if matched_sectors else "GENERAL MARKET"
+        extracted["is_financial_relevant"] = rel["is_financial_relevant"]
+        extracted["relevance_score"] = rel["relevance_score"]
+        extracted["source_type"] = "news"
+        return extracted
 
-        sector_str = " | ".join(sorted(detected_sectors)) if detected_sectors else "GENERAL MARKET"
-        symbols_str = ", ".join(sorted(found_symbols)) if found_symbols else "MARKET_WIDE"
+    def fetch_rss_feed(self, publisher: str, feed_url: str, limit: int = 35) -> List[Dict[str, Any]]:
+        """Parses an RSS/Atom feed and extracts full HTML bodies concurrently."""
+        resp = self.http.get(feed_url, context={"publisher": publisher, "stage": "rss"})
+        if resp is None:
+            return []
 
-        return {
-            "symbols_mentioned": symbols_str,
-            "relevant_sector_or_market": sector_str,
-        }
-
-    def fetch_article_body(self, url: str, publisher: str) -> str:
-        """Fetches the full text of an article given its URL."""
-        try:
-            r = self.session.get(url, timeout=10)
-            if r.status_code != 200:
-                return ""
-            soup = BeautifulSoup(r.text, "html.parser")
-
-            if publisher == "Dawn Business":
-                story_div = soup.find("div", class_="story__content") or soup.find("article")
-                if story_div:
-                    paras = [
-                        p.get_text(strip=True)
-                        for p in story_div.find_all("p")
-                        if p.get_text(strip=True) and not p.find_parent("aside")
-                    ]
-                    return "\n\n".join(paras)
-
-            elif "Business Recorder" in publisher:
-                paras = [
-                    p.get_text(strip=True)
-                    for p in soup.find_all("p")
-                    if len(p.get_text(strip=True)) > 35
-                    and not p.find_parent("footer")
-                    and not p.find_parent("header")
-                    and "subscribing is the best way" not in p.get_text(strip=True).lower()
-                ]
-                return "\n\n".join(paras)
-        except Exception:
-            pass
-        return ""
-
-    def fetch_dawn_business(self, limit: int = 35) -> List[Dict[str, Any]]:
-        """Scrapes Dawn Business RSS feed and extracts full articles."""
-        url = "https://www.dawn.com/feeds/business"
-        articles = []
-        try:
-            r = self.session.get(url, timeout=self.timeout)
-            if r.status_code != 200:
-                return articles
-            root = ET.fromstring(r.content)
-            channel = root.find("channel")
-            items = channel.findall("item") if channel is not None else []
-
-            for item in items[:limit]:
-                title = item.findtext("title", "").strip()
-                link = item.findtext("link", "").strip()
-                pub_date_raw = item.findtext("pubDate", "").strip()
-                desc_raw = item.findtext("description", "").strip()
-
-                summary = (
-                    BeautifulSoup(desc_raw, "html.parser").get_text(strip=True)
-                    if desc_raw
-                    else ""
-                )
-
-                try:
-                    dt = pd.to_datetime(pub_date_raw)
-                    pub_date = dt.strftime("%Y-%m-%d %H:%M:%S")
-                except Exception:
-                    pub_date = pub_date_raw
-
-                body = self.fetch_article_body(link, "Dawn Business")
-                article_text = body if body else summary
-                tags = self.tag_article(title, article_text)
-
-                articles.append(
-                    {
-                        "headline": title,
-                        "summary": summary,
-                        "published_at": pub_date,
-                        "publisher": "Dawn Business",
-                        "url": link,
-                        "symbols_mentioned": tags["symbols_mentioned"],
-                        "relevant_sector_or_market": tags["relevant_sector_or_market"],
-                        "article_text": article_text,
-                    }
-                )
-        except Exception as e:
-            print(f"Error scraping Dawn Business: {e}")
-        return articles
-
-    def fetch_business_recorder_feed(self, limit: int = 35) -> List[Dict[str, Any]]:
-        """Scrapes Business Recorder latest-news RSS feed."""
-        url = "https://www.brecorder.com/feeds/latest-news"
-        articles = []
-        try:
-            r = self.session.get(url, timeout=self.timeout)
-            if r.status_code != 200:
-                return articles
-            root = ET.fromstring(r.content)
-            channel = root.find("channel")
-            items = channel.findall("item") if channel is not None else []
-
-            for item in items[:limit]:
-                title = item.findtext("title", "").strip()
-                link = item.findtext("link", "").strip()
-                pub_date_raw = item.findtext("pubDate", "").strip()
-                desc_raw = item.findtext("description", "").strip()
-
-                summary = (
-                    BeautifulSoup(desc_raw, "html.parser").get_text(strip=True)
-                    if desc_raw
-                    else ""
-                )
-
-                try:
-                    dt = pd.to_datetime(pub_date_raw)
-                    pub_date = dt.strftime("%Y-%m-%d %H:%M:%S")
-                except Exception:
-                    pub_date = pub_date_raw
-
-                body = self.fetch_article_body(link, "Business Recorder")
-                article_text = body if body else summary
-                tags = self.tag_article(title, article_text)
-
-                articles.append(
-                    {
-                        "headline": title,
-                        "summary": summary,
-                        "published_at": pub_date,
-                        "publisher": "Business Recorder",
-                        "url": link,
-                        "symbols_mentioned": tags["symbols_mentioned"],
-                        "relevant_sector_or_market": tags["relevant_sector_or_market"],
-                        "article_text": article_text,
-                    }
-                )
-        except Exception as e:
-            print(f"Error scraping Business Recorder feed: {e}")
-        return articles
-
-    def fetch_business_recorder_sections(self, section_urls: List[str], max_per_section: int = 40) -> List[Dict[str, Any]]:
-        """Scrapes specific Business Recorder market sections (e.g. markets/stocks, business-finance)."""
-        articles = []
-        seen = set()
-
-        for sec_url in section_urls:
-            try:
-                r = self.session.get(sec_url, timeout=self.timeout)
-                if r.status_code != 200:
+        entries: List[Dict[str, str]] = []
+        if feedparser is not None:
+            parsed = feedparser.parse(resp.content)
+            for e in parsed.entries[:limit]:
+                link = (e.get("link") or "").strip()
+                if not link:
                     continue
-                soup = BeautifulSoup(r.text, "html.parser")
+                entries.append(
+                    {
+                        "url": link,
+                        "headline": (e.get("title") or "").strip(),
+                        "description": re.sub(r"<[^>]+>", " ", (e.get("summary") or e.get("description") or "")).strip(),
+                        "published_at": (e.get("published") or e.get("updated") or "").strip(),
+                    }
+                )
+        else:
+            import xml.etree.ElementTree as ET
 
-                count = 0
-                for art in soup.find_all("article"):
-                    h_el = art.find(["h2", "h3", "h4"])
-                    a_el = art.find("a")
-                    t_el = art.find("time") or art.find("span", class_=re.compile(r"time|date", re.I))
-                    p_el = art.find("p")
+            try:
+                root = ET.fromstring(resp.content)
+                channel = root.find("channel")
+                items = channel.findall("item") if channel is not None else []
+                for item in items[:limit]:
+                    link = (item.findtext("link") or "").strip()
+                    if not link:
+                        continue
+                    entries.append(
+                        {
+                            "url": link,
+                            "headline": (item.findtext("title") or "").strip(),
+                            "description": re.sub(r"<[^>]+>", " ", (item.findtext("description") or "")).strip(),
+                            "published_at": (item.findtext("pubDate") or "").strip(),
+                        }
+                    )
+            except Exception as exc:
+                logger.warning("XML parse failed for %s: %s", feed_url, exc)
+                return []
 
-                    if h_el and a_el:
-                        title = h_el.get_text(strip=True)
-                        link = a_el.get("href", "")
-                        if not link.startswith("http"):
-                            link = "https://www.brecorder.com" + link
+        results: List[Dict[str, Any]] = []
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futs = [
+                pool.submit(
+                    self.fetch_and_extract_url,
+                    e["url"],
+                    publisher,
+                    e["headline"],
+                    e["description"],
+                    e["published_at"],
+                )
+                for e in entries
+            ]
+            for f in as_completed(futs):
+                rec = f.result()
+                if rec is not None:
+                    results.append(rec)
+        return results
 
-                        if link in seen or not title or len(title) < 15:
-                            continue
-                        seen.add(link)
+    def load_psx_official_announcements(
+        self,
+        csv_path: str = "data/kse100_corporate_announcements.csv",
+        min_date: str = "2022-01-01",
+        max_rows: Optional[int] = None,
+    ) -> List[Dict[str, Any]]:
+        """Loads verified official PSX DPS corporate announcements into the unified schema (#4)."""
+        if not os.path.exists(csv_path):
+            return []
 
-                        date_raw = t_el.get_text(strip=True) if t_el else ""
-                        clean_date = re.sub(r"Published", "", date_raw, flags=re.I).strip()
-                        summary = p_el.get_text(strip=True) if p_el else ""
+        df = pd.read_csv(csv_path)
+        if "posting_date" in df.columns:
+            df["posting_date_norm"] = pd.to_datetime(df["posting_date"], errors="coerce")
+            df = df[df["posting_date_norm"] >= pd.to_datetime(min_date)]
+            df = df.sort_values("posting_date_norm", ascending=False)
+        if max_rows:
+            df = df.head(max_rows)
 
-                        body = self.fetch_article_body(link, "Business Recorder")
-                        article_text = body if body else summary
-                        tags = self.tag_article(title, article_text)
+        ingested_at = datetime.now(timezone.utc).isoformat()
+        records: List[Dict[str, Any]] = []
+        for _, row in df.iterrows():
+            sym = str(row.get("symbol", "")).strip().upper()
+            title = str(row.get("announcement_title") or row.get("title") or "").strip()
+            if not sym or not title or len(title) < 4:
+                continue
+            pub_raw = str(row.get("posting_date", "")).strip()
+            pub_norm, prec = normalize_timestamp_pkt(pub_raw)
+            cat = str(row.get("category", "Corporate Filing")).strip()
+            url = str(row.get("document_url") or row.get("attachment_url") or f"https://dps.psx.com.pk/announcements/{sym}/{row.get('announcement_id', '')}").strip()
+            body = f"PSX Official Disclosure [{sym} - {cat}]: {title}"
+            records.append(
+                {
+                    "url": url,
+                    "publisher": "PSX Official Announcements",
+                    "headline": f"{sym}: {title}",
+                    "headline_source": "psx_dps_official",
+                    "is_real_headline": True,
+                    "description": body,
+                    "article_text": body,
+                    "body_source": "psx_dps_official",
+                    "body_char_count": len(body),
+                    "has_full_body": True,
+                    "published_at": pub_norm,
+                    "timestamp_precision": prec,
+                    "ingested_at": ingested_at,
+                    "symbols_mentioned": sym,
+                    "relevant_sector_or_market": cat,
+                    "is_financial_relevant": True,
+                    "relevance_score": 5.0,
+                    "source_type": "psx_announcement",
+                }
+            )
+        return records
 
-                        articles.append(
-                            {
-                                "headline": title,
-                                "summary": summary if summary else (article_text[:200] + "..."),
-                                "published_at": clean_date,
-                                "publisher": "Business Recorder",
-                                "url": link,
-                                "symbols_mentioned": tags["symbols_mentioned"],
-                                "relevant_sector_or_market": tags["relevant_sector_or_market"],
-                                "article_text": article_text,
-                            }
-                        )
-                        count += 1
-                        if count >= max_per_section:
-                            break
-            except Exception as e:
-                print(f"Error scraping BR section {sec_url}: {e}")
+    def refetch_historical_urls(
+        self,
+        records: List[Dict[str, Any]],
+        max_urls: int = 500,
+        max_workers: int = 6,
+    ) -> List[Dict[str, Any]]:
+        """
+        Re-fetches actual HTML headlines, descriptions, full body text, and verified
+        timestamps for historical news URLs that previously had slug headlines or empty bodies (#1, #3, #5).
+        """
+        to_fetch = [r for r in records if r.get("url")][:max_urls]
+        refetched: List[Dict[str, Any]] = []
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futs = [
+                pool.submit(
+                    self.fetch_and_extract_url,
+                    str(r["url"]),
+                    str(r.get("publisher") or r.get("source") or "Unknown"),
+                    str(r.get("headline") or ""),
+                    str(r.get("summary") or r.get("description") or ""),
+                    str(r.get("published_at") or ""),
+                )
+                for r in to_fetch
+            ]
+            for f in as_completed(futs):
+                rec = f.result()
+                if rec is not None:
+                    refetched.append(rec)
+        return refetched
 
-        return articles
+    def scrape_all_financial_news(
+        self,
+        limit_per_feed: int = 30,
+        include_psx_announcements: bool = True,
+        filter_financial_only: bool = True,
+    ) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+        """Runs the complete multi-publisher collection, filtering, and deduplication pipeline."""
+        collected: List[Dict[str, Any]] = []
+        by_publisher: Dict[str, int] = {}
 
-    def scrape_all_financial_news(self) -> pd.DataFrame:
-        """Runs the complete financial news scraping pipeline."""
-        print("1. Scraping Dawn Business...")
-        dawn_articles = self.fetch_dawn_business(limit=35)
-        print(f"   -> {len(dawn_articles)} articles retrieved.")
+        for pub, url in PUBLISHER_RSS_FEEDS:
+            items = self.fetch_rss_feed(pub, url, limit=limit_per_feed)
+            by_publisher[pub] = len(items)
+            collected.extend(items)
 
-        print("2. Scraping Business Recorder (Feed)...")
-        br_feed_articles = self.fetch_business_recorder_feed(limit=35)
-        print(f"   -> {len(br_feed_articles)} articles retrieved.")
+        if include_psx_announcements:
+            ann_items = self.load_psx_official_announcements(max_rows=500)
+            by_publisher["PSX Official Announcements"] = len(ann_items)
+            collected.extend(ann_items)
 
-        print("3. Scraping Business Recorder (Stocks & Markets sections)...")
-        section_urls = [
-            "https://www.brecorder.com/markets/stocks",
-            "https://www.brecorder.com/business-finance",
-        ]
-        br_section_articles = self.fetch_business_recorder_sections(section_urls, max_per_section=40)
-        print(f"   -> {len(br_section_articles)} articles retrieved.")
+        pre_filter_count = len(collected)
+        if filter_financial_only:
+            collected = [a for a in collected if a.get("is_financial_relevant")]
+        post_filter_count = len(collected)
 
-        all_articles = dawn_articles + br_feed_articles + br_section_articles
-        if not all_articles:
-            return pd.DataFrame()
+        deduped, dedup_stats = deduplicate_articles(collected)
+        df = pd.DataFrame(deduped) if deduped else pd.DataFrame()
 
-        df = pd.DataFrame(all_articles)
-        # Deduplicate on URL
-        df.drop_duplicates(subset=["url"], inplace=True)
-        # Deduplicate on Headline
-        df.drop_duplicates(subset=["headline"], inplace=True)
-        df.reset_index(drop=True, inplace=True)
-        return df
+        audit = {
+            "collected_by_publisher": by_publisher,
+            "pre_filter_count": pre_filter_count,
+            "post_financial_filter_count": post_filter_count,
+            "filtered_out_non_financial": pre_filter_count - post_filter_count,
+            "dedup_stats": dedup_stats,
+            "http_stats": dict(self.http.stats),
+            "pct_real_headline": round(
+                100.0 * sum(1 for a in deduped if a.get("is_real_headline")) / max(1, len(deduped)), 2
+            ),
+            "pct_full_body": round(
+                100.0 * sum(1 for a in deduped if a.get("has_full_body")) / max(1, len(deduped)), 2
+            ),
+        }
+        return df, audit

@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { MarketOverviewPage } from '@/pages/MarketOverviewPage';
 import { ScreenerPage } from '@/pages/ScreenerPage';
 import { MarketAnalysisPage } from '@/pages/MarketAnalysisPage';
 import { PortfolioPage } from '@/pages/PortfolioPage';
@@ -72,6 +73,14 @@ export function App() {
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/market-overview"
+          element={
+            <ProtectedRoute>
+              <MarketOverviewPage />
             </ProtectedRoute>
           }
         />

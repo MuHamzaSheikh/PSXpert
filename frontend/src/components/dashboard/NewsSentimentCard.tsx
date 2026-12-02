@@ -28,7 +28,22 @@ export const NewsSentimentCard: React.FC<NewsSentimentCardProps> = ({ news = [] 
       </div>
 
       <div className="space-y-3">
-        {news.slice(0, 4).map(item => {
+        {news.length === 0 ? (
+          <div className="psx-empty-state py-8 px-4 rounded-2xl border border-border bg-bg-elevated/40 text-xs text-fg-muted">
+            <Brain className="w-6 h-6 text-primary opacity-70" />
+            <p className="font-semibold text-fg">No scored financial news in local database yet</p>
+            <p className="max-w-sm leading-relaxed">
+              Click <strong>Refresh Briefing</strong> above to ingest live PSX, SBP, and macroeconomic headlines or view{' '}
+              <button
+                onClick={() => navigate('/insights')}
+                className="text-primary hover:underline font-semibold cursor-pointer"
+              >
+                Research Insights
+              </button>.
+            </p>
+          </div>
+        ) : (
+          news.slice(0, 4).map(item => {
           const isPos = item.sentiment_label === 'POSITIVE';
           const isNeg = item.sentiment_label === 'NEGATIVE';
           const badgeClass = isPos
@@ -98,7 +113,8 @@ export const NewsSentimentCard: React.FC<NewsSentimentCardProps> = ({ news = [] 
               )}
             </div>
           );
-        })}
+        })
+        )}
       </div>
     </Card>
   );

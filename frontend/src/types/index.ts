@@ -427,3 +427,146 @@ export interface GroundedChatResponse {
   }>;
 }
 
+export interface IndexSnapshot {
+  index_symbol: string;
+  name: string;
+  available: boolean;
+  unavailable_reason?: string;
+  trading_date?: string;
+  open?: number;
+  high?: number;
+  low?: number;
+  close?: number;
+  previous_close?: number;
+  point_change?: number;
+  pct_change?: number;
+  volume?: number;
+  sparkline?: number[];
+}
+
+export interface MarketStockItem {
+  symbol: string;
+  company_name: string;
+  sector: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  point_change: number;
+  pct_change: number;
+  volume: number;
+  turnover: number;
+  is_kse100: boolean;
+  is_shariah: boolean;
+}
+
+export interface SectorMetric {
+  sector: string;
+  stock_count: number;
+  advances: number;
+  declines: number;
+  unchanged: number;
+  avg_pct_change: number;
+  weighted_pct_change: number;
+  relative_strength: number;
+  rotation_quadrant: 'Leading' | 'Improving' | 'Weakening' | 'Lagging';
+  total_volume: number;
+  total_turnover: number;
+  constituents: MarketStockItem[];
+}
+
+export interface SentimentComponent {
+  key: string;
+  label: string;
+  score: number | null;
+  weight: number;
+  available: boolean;
+  detail: string;
+}
+
+export interface MarketOverviewPayload {
+  data_timestamp: string | null;
+  data_status: string;
+  indices: IndexSnapshot[];
+  breadth: {
+    advances: number;
+    declines: number;
+    unchanged: number;
+    total: number;
+    advance_decline_ratio: number | null;
+    advances_pct: number;
+    declines_pct: number;
+    unchanged_pct: number;
+  };
+  trading_activity: {
+    total_volume: number;
+    total_turnover_pkr: number;
+    active_stocks: number;
+    index_volume_history: Array<{ date: string; volume: number; close: number }>;
+  };
+  sectors: SectorMetric[];
+  top_gainers: MarketStockItem[];
+  top_losers: MarketStockItem[];
+  most_active_volume: MarketStockItem[];
+  most_active_turnover: MarketStockItem[];
+  historical_analytics: {
+    available: boolean;
+    total_sessions: number;
+    start_date?: string;
+    end_date?: string;
+    high_52w?: number;
+    low_52w?: number;
+    all_time_high?: number;
+    all_time_high_date?: string;
+    all_time_low?: number;
+    all_time_low_date?: string;
+    max_drawdown_1y_pct?: number | null;
+    max_drawdown_all_pct?: number | null;
+    volatility_20d_pct?: number | null;
+    volatility_60d_pct?: number | null;
+    volatility_252d_pct?: number | null;
+    returns: Record<string, number | null>;
+  };
+  sentiment: {
+    score: number;
+    classification: string;
+    methodology: string;
+    components: SentimentComponent[];
+  };
+  ai_daily_briefing: {
+    as_of_date: string;
+    data_source: string;
+    sections: Array<{ id: string; title: string; summary: string }>;
+  };
+  ai_market_intelligence: {
+    as_of_date: string;
+    headline: string;
+    observations: Array<{ topic: string; detail: string }>;
+  };
+  announcements: {
+    available: boolean;
+    count: number;
+    items: Array<{
+      id: number | string;
+      symbol: string;
+      title: string;
+      date: string;
+      category?: string;
+      document_url?: string;
+    }>;
+  };
+  corporate_events: {
+    available: boolean;
+    count: number;
+    items: Array<{
+      id: string;
+      symbol: string;
+      title: string;
+      date: string;
+      fiscal_period?: string;
+      type: string;
+    }>;
+    unavailable_reason?: string | null;
+  };
+}
+

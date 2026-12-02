@@ -17,6 +17,7 @@ import pandas as pd
 import numpy as np
 
 from src.database.connection import get_session
+from src.api.market_overview_service import get_market_overview_payload
 from src.analysis.candlestick_patterns import CandlestickPatternDetector
 from src.sentiment.impact_analyzer import NewsImpactAnalyzer
 from src.sentiment.live_feed_ingest import fetch_and_ingest_live_news
@@ -168,6 +169,16 @@ def get_market_summary() -> Dict[str, Any]:
         session.close()
 
 
+@app.get("/api/market-overview")
+def get_market_overview(refresh: bool = False) -> Dict[str, Any]:
+    """Centralized market analytics endpoint shared by Dashboard and Market Overview."""
+    session = get_session()
+    try:
+        return get_market_overview_payload(session, force_refresh=refresh)
+    finally:
+        session.close()
+
+
 @app.get("/api/stocks")
 def list_stocks(
     search: Optional[str] = None,
@@ -307,7 +318,7 @@ COMMON_ALIASES = {
 @app.get("/api/ohlcv/{symbol}")
 def get_ohlcv(
     symbol: str,
-    days: int = Query(default=180, ge=10, le=5000)
+    days: int = Query(default=180, ge=10, le=10000)
 ) -> Dict[str, Any]:
     """
     Returns authentic OHLCV candlestick records and technical indicators (EMAs)

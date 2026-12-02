@@ -1,0 +1,4 @@
+{"timestamp_utc": "2026-12-02T18:08:03.165227+00:00", "url": "https://www.dawn.com/news/2048247/emerging-markets-set-to-outpace-developed-peers-by-2034", "status_code": 429, "attempts": 4, "reason": "Retryable HTTP 429", "context": {"publisher": "Dawn Business"}}
+{"timestamp_utc": "2026-12-02T18:08:03.477045+00:00", "url": "https://www.dawn.com/news/2048243/founder-blames-hack-on-binance-complacency", "status_code": 429, "attempts": 4, "reason": "Retryable HTTP 429", "context": {"publisher": "Dawn Business"}}
+{"timestamp_utc": "2026-12-02T18:09:02.823623+00:00", "url": "https://profit.pakistantoday.com.pk/feed/", "status_code": 404, "attempts": 4, "reason": "HTTP 404", "context": {"publisher": "Profit Pakistan Today", "stage": "rss"}}
+{"timestamp_utc": "2026-12-02T18:09:04.545362+00:00", "url": "https://mettisglobal.news/feed/", "status_code": 404, "attempts": 4, "reason": "HTTP 404", "context": {"publisher": "Mettis Global", "stage": "rss"}}
