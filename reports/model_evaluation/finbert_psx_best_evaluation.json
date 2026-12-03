@@ -1,0 +1,470 @@
+{
+  "evaluated_at_utc": "2026-12-03T10:48:14.255598+00:00",
+  "model_dir": "models\\finbert_psx_best",
+  "training_summary": {
+    "selected_loss_mode": "weighted_ce",
+    "split_sizes": {
+      "train": 1342,
+      "val": 294,
+      "test": 289
+    },
+    "validation_comparison": {
+      "standard_ce": {
+        "best_epoch": 4,
+        "best_val_macro_f1": 0.8399,
+        "best_val_loss": 0.48648,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.80138,
+            "val_loss": 0.46788,
+            "val_macro_f1": 0.8019,
+            "val_balanced_accuracy": 0.7993,
+            "val_mcc": 0.7096,
+            "val_accuracy": 0.8197,
+            "val_per_class_recall": {
+              "POSITIVE": 0.6552,
+              "NEGATIVE": 0.8305,
+              "NEUTRAL": 0.9122
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.8769,
+              "NEGATIVE": 0.7538,
+              "NEUTRAL": 0.8232
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.75,
+              "NEGATIVE": 0.7903,
+              "NEUTRAL": 0.8654
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.48677,
+            "val_loss": 0.38216,
+            "val_macro_f1": 0.8313,
+            "val_balanced_accuracy": 0.8444,
+            "val_mcc": 0.753,
+            "val_accuracy": 0.8435,
+            "val_per_class_recall": {
+              "POSITIVE": 0.7701,
+              "NEGATIVE": 0.8983,
+              "NEUTRAL": 0.8649
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.8701,
+              "NEGATIVE": 0.7162,
+              "NEUTRAL": 0.8951
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8171,
+              "NEGATIVE": 0.797,
+              "NEUTRAL": 0.8797
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.28341,
+            "val_loss": 0.44084,
+            "val_macro_f1": 0.8185,
+            "val_balanced_accuracy": 0.8266,
+            "val_mcc": 0.7288,
+            "val_accuracy": 0.8299,
+            "val_per_class_recall": {
+              "POSITIVE": 0.8046,
+              "NEGATIVE": 0.8305,
+              "NEUTRAL": 0.8446
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.7955,
+              "NEGATIVE": 0.7538,
+              "NEUTRAL": 0.8865
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8,
+              "NEGATIVE": 0.7903,
+              "NEUTRAL": 0.8651
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.16616,
+            "val_loss": 0.48648,
+            "val_macro_f1": 0.8399,
+            "val_balanced_accuracy": 0.858,
+            "val_mcc": 0.7611,
+            "val_accuracy": 0.8469,
+            "val_per_class_recall": {
+              "POSITIVE": 0.8276,
+              "NEGATIVE": 0.9153,
+              "NEUTRAL": 0.8311
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.8,
+              "NEGATIVE": 0.7606,
+              "NEUTRAL": 0.9248
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8136,
+              "NEGATIVE": 0.8308,
+              "NEUTRAL": 0.8754
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.08142,
+            "val_loss": 0.50999,
+            "val_macro_f1": 0.8352,
+            "val_balanced_accuracy": 0.8471,
+            "val_mcc": 0.7534,
+            "val_accuracy": 0.8435,
+            "val_per_class_recall": {
+              "POSITIVE": 0.8391,
+              "NEGATIVE": 0.8644,
+              "NEUTRAL": 0.8378
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.7766,
+              "NEGATIVE": 0.7846,
+              "NEUTRAL": 0.9185
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8066,
+              "NEGATIVE": 0.8226,
+              "NEUTRAL": 0.8763
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          }
+        ]
+      },
+      "weighted_ce": {
+        "best_epoch": 4,
+        "best_val_macro_f1": 0.8418,
+        "best_val_loss": 0.45091,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.80935,
+            "val_loss": 0.4297,
+            "val_macro_f1": 0.8047,
+            "val_balanced_accuracy": 0.7981,
+            "val_mcc": 0.7152,
+            "val_accuracy": 0.8231,
+            "val_per_class_recall": {
+              "POSITIVE": 0.6552,
+              "NEGATIVE": 0.8136,
+              "NEUTRAL": 0.9257
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.9048,
+              "NEGATIVE": 0.7619,
+              "NEUTRAL": 0.8155
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.76,
+              "NEGATIVE": 0.7869,
+              "NEUTRAL": 0.8671
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.49274,
+            "val_loss": 0.36606,
+            "val_macro_f1": 0.823,
+            "val_balanced_accuracy": 0.8286,
+            "val_mcc": 0.7395,
+            "val_accuracy": 0.8367,
+            "val_per_class_recall": {
+              "POSITIVE": 0.7126,
+              "NEGATIVE": 0.8814,
+              "NEUTRAL": 0.8919
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.8986,
+              "NEGATIVE": 0.7324,
+              "NEUTRAL": 0.8571
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.7949,
+              "NEGATIVE": 0.8,
+              "NEUTRAL": 0.8742
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.29439,
+            "val_loss": 0.41268,
+            "val_macro_f1": 0.8301,
+            "val_balanced_accuracy": 0.836,
+            "val_mcc": 0.7385,
+            "val_accuracy": 0.8367,
+            "val_per_class_recall": {
+              "POSITIVE": 0.8161,
+              "NEGATIVE": 0.8475,
+              "NEUTRAL": 0.8446
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.8068,
+              "NEGATIVE": 0.7937,
+              "NEUTRAL": 0.8741
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8114,
+              "NEGATIVE": 0.8197,
+              "NEUTRAL": 0.8591
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.15271,
+            "val_loss": 0.45091,
+            "val_macro_f1": 0.8418,
+            "val_balanced_accuracy": 0.8552,
+            "val_mcc": 0.7636,
+            "val_accuracy": 0.8503,
+            "val_per_class_recall": {
+              "POSITIVE": 0.8161,
+              "NEGATIVE": 0.8983,
+              "NEUTRAL": 0.8514
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.8161,
+              "NEGATIVE": 0.7681,
+              "NEUTRAL": 0.913
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8161,
+              "NEGATIVE": 0.8281,
+              "NEUTRAL": 0.8811
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.0807,
+            "val_loss": 0.48148,
+            "val_macro_f1": 0.833,
+            "val_balanced_accuracy": 0.8467,
+            "val_mcc": 0.7483,
+            "val_accuracy": 0.8401,
+            "val_per_class_recall": {
+              "POSITIVE": 0.8276,
+              "NEGATIVE": 0.8814,
+              "NEUTRAL": 0.8311
+            },
+            "val_per_class_precision": {
+              "POSITIVE": 0.7826,
+              "NEGATIVE": 0.7761,
+              "NEUTRAL": 0.9111
+            },
+            "val_per_class_f1": {
+              "POSITIVE": 0.8045,
+              "NEGATIVE": 0.8254,
+              "NEUTRAL": 0.8693
+            },
+            "val_per_class_support": {
+              "POSITIVE": 87,
+              "NEGATIVE": 59,
+              "NEUTRAL": 148
+            }
+          }
+        ]
+      }
+    },
+    "untouched_test_evaluation": {
+      "test_loss": 0.7524,
+      "macro_f1": 0.7705,
+      "balanced_accuracy": 0.7685,
+      "mcc": 0.6463,
+      "accuracy": 0.7716,
+      "per_class_recall": {
+        "POSITIVE": 0.7742,
+        "NEGATIVE": 0.75,
+        "NEUTRAL": 0.7812
+      },
+      "per_class_precision": {
+        "POSITIVE": 0.7129,
+        "NEGATIVE": 0.8095,
+        "NEUTRAL": 0.8
+      },
+      "per_class_f1": {
+        "POSITIVE": 0.7423,
+        "NEGATIVE": 0.7786,
+        "NEUTRAL": 0.7905
+      },
+      "per_class_support": {
+        "POSITIVE": 93,
+        "NEGATIVE": 68,
+        "NEUTRAL": 128
+      }
+    },
+    "checkpoint_dir": "models/finbert_psx_best"
+  },
+  "calibration_summary": {
+    "selected_temperature": 1.5323,
+    "calibration_improved_oof_logloss": true,
+    "fold_temperatures": [
+      1.5776,
+      1.5003,
+      1.5235,
+      1.5323,
+      1.5857
+    ],
+    "oof_raw_log_loss": 0.48577,
+    "oof_cal_log_loss": 0.42214,
+    "oof_raw_ece": 0.09315,
+    "oof_cal_ece": 0.07759,
+    "oof_raw_brier": 0.24779,
+    "oof_cal_brier": 0.22798,
+    "chronological_holdout": {
+      "available": true,
+      "temperature": 1.5263,
+      "raw_log_loss": 0.50288,
+      "cal_log_loss": 0.42687,
+      "raw_ece": 0.12826,
+      "cal_ece": 0.13732
+    },
+    "untouched_test_calibration": {
+      "temperature_applied": 1.5323,
+      "raw_log_loss": 0.79069,
+      "cal_log_loss": 0.62508,
+      "raw_ece": 0.17019,
+      "cal_ece": 0.09426,
+      "raw_brier": 0.38202,
+      "cal_brier": 0.34486
+    }
+  },
+  "untouched_test_classification_verified": {
+    "macro_f1": 0.7705,
+    "balanced_accuracy": 0.7685,
+    "mcc": 0.6463,
+    "accuracy": 0.7716,
+    "per_class_recall": {
+      "POSITIVE": 0.7742,
+      "NEGATIVE": 0.75,
+      "NEUTRAL": 0.7812
+    },
+    "per_class_precision": {
+      "POSITIVE": 0.7129,
+      "NEGATIVE": 0.8095,
+      "NEUTRAL": 0.8
+    },
+    "per_class_f1": {
+      "POSITIVE": 0.7423,
+      "NEGATIVE": 0.7786,
+      "NEUTRAL": 0.7905
+    },
+    "per_class_support": {
+      "POSITIVE": 93,
+      "NEGATIVE": 68,
+      "NEUTRAL": 128
+    }
+  },
+  "gold_50_benchmark": {
+    "finbert_psx_best": {
+      "macro_f1": 0.9334,
+      "balanced_accuracy": 0.9286,
+      "mcc": 0.9127,
+      "accuracy": 0.94,
+      "per_class_recall": {
+        "POSITIVE": 1.0,
+        "NEGATIVE": 1.0,
+        "NEUTRAL": 0.7857
+      },
+      "per_class_precision": {
+        "POSITIVE": 0.9474,
+        "NEGATIVE": 0.9,
+        "NEUTRAL": 1.0
+      },
+      "per_class_f1": {
+        "POSITIVE": 0.973,
+        "NEGATIVE": 0.9474,
+        "NEUTRAL": 0.88
+      },
+      "per_class_support": {
+        "POSITIVE": 18,
+        "NEGATIVE": 18,
+        "NEUTRAL": 14
+      }
+    },
+    "lexicon_baseline": {
+      "macro_f1": 0.659,
+      "balanced_accuracy": 0.6852,
+      "mcc": 0.5517,
+      "accuracy": 0.66,
+      "per_class_recall": {
+        "POSITIVE": 0.5556,
+        "NEGATIVE": 0.5,
+        "NEUTRAL": 1.0
+      },
+      "per_class_precision": {
+        "POSITIVE": 0.9091,
+        "NEGATIVE": 0.8182,
+        "NEUTRAL": 0.5
+      },
+      "per_class_f1": {
+        "POSITIVE": 0.6897,
+        "NEGATIVE": 0.6207,
+        "NEUTRAL": 0.6667
+      },
+      "per_class_support": {
+        "POSITIVE": 18,
+        "NEGATIVE": 18,
+        "NEUTRAL": 14
+      }
+    }
+  },
+  "scored_news_v2_summary": {
+    "scored_rows": 79,
+    "label_distribution": {
+      "NEGATIVE": 37,
+      "POSITIVE": 30,
+      "NEUTRAL": 12
+    },
+    "mean_sentiment_score": -0.0594,
+    "mean_confidence": 0.8193
+  }
+}

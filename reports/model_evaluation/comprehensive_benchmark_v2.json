@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-02T18:29:27.942765+00:00",
+  "generated_at_utc": "2026-12-03T10:56:59.420229+00:00",
   "entry_mode": "next_open",
   "symbols_evaluated": 30,
   "feature_whitelist_count": 45,
@@ -1631,86 +1631,86 @@
       "lightgbm": {
         "available": true,
         "best_params": {
-          "learning_rate": 0.028260829432789215,
+          "learning_rate": 0.046754114718568184,
           "min_samples_leaf": 50,
-          "max_depth": 5,
-          "l2_regularization": 0.1171593739230706,
+          "max_depth": 8,
+          "l2_regularization": 1.5696396388661147,
           "balanced_weights": true,
-          "num_leaves": 47,
-          "colsample_bytree": 0.7246844304357644,
-          "subsample": 0.8560204063533432
+          "num_leaves": 24,
+          "colsample_bytree": 0.6180909155642152,
+          "subsample": 0.7975990992289793
         },
         "val_metrics": {
-          "macro_f1": 0.433,
-          "balanced_accuracy": 0.4373,
-          "mcc": 0.2071,
-          "accuracy": 0.734,
+          "macro_f1": 0.4331,
+          "balanced_accuracy": 0.447,
+          "mcc": 0.2079,
+          "accuracy": 0.7189,
           "predicted_class_counts": {
-            "Bearish": 14395,
-            "Neutral": 2503,
-            "Bullish": 1223
+            "Bearish": 13940,
+            "Neutral": 2528,
+            "Bullish": 1653
           },
           "distinct_classes_predicted": 3,
           "per_class_recall": {
-            "Bearish": 0.8481,
-            "Neutral": 0.2817,
-            "Bullish": 0.1819
+            "Bearish": 0.8268,
+            "Neutral": 0.2749,
+            "Bullish": 0.2392
           },
           "per_class_precision": {
-            "Bearish": 0.8629,
-            "Neutral": 0.2793,
-            "Bullish": 0.148
+            "Bearish": 0.8686,
+            "Neutral": 0.2698,
+            "Bullish": 0.144
           },
           "per_class_f1": {
-            "Bearish": 0.8554,
-            "Neutral": 0.2805,
-            "Bullish": 0.1632
+            "Bearish": 0.8472,
+            "Neutral": 0.2723,
+            "Bullish": 0.1798
           },
           "per_class_support": {
             "Bearish": 14645,
             "Neutral": 2481,
             "Bullish": 995
           },
-          "log_loss": 0.67608,
-          "brier_score": 0.38027,
-          "ece": 0.09342,
-          "macro_roc_auc": 0.71
+          "log_loss": 0.69889,
+          "brier_score": 0.39433,
+          "ece": 0.08696,
+          "macro_roc_auc": 0.7083
         },
         "test_metrics": {
-          "macro_f1": 0.4323,
-          "balanced_accuracy": 0.4294,
-          "mcc": 0.1977,
-          "accuracy": 0.6058,
+          "macro_f1": 0.4264,
+          "balanced_accuracy": 0.4254,
+          "mcc": 0.189,
+          "accuracy": 0.5977,
           "predicted_class_counts": {
-            "Bearish": 11764,
-            "Neutral": 3420,
-            "Bullish": 1671
+            "Bearish": 11695,
+            "Neutral": 3159,
+            "Bullish": 2001
           },
           "distinct_classes_predicted": 3,
           "per_class_recall": {
-            "Bearish": 0.7849,
-            "Neutral": 0.3328,
-            "Bullish": 0.1706
+            "Bearish": 0.7803,
+            "Neutral": 0.3037,
+            "Bullish": 0.1922
           },
           "per_class_precision": {
-            "Bearish": 0.7211,
-            "Neutral": 0.4178,
-            "Bullish": 0.1789
+            "Bearish": 0.7212,
+            "Neutral": 0.4128,
+            "Bullish": 0.1684
           },
           "per_class_f1": {
-            "Bearish": 0.7516,
-            "Neutral": 0.3705,
-            "Bullish": 0.1746
+            "Bearish": 0.7496,
+            "Neutral": 0.3499,
+            "Bullish": 0.1795
           },
           "per_class_support": {
             "Bearish": 10808,
             "Neutral": 4294,
             "Bullish": 1753
           },
-          "log_loss": 0.8743,
-          "brier_score": 0.51158,
-          "ece": 0.01801,
-          "macro_roc_auc": 0.6582
+          "log_loss": 0.88499,
+          "brier_score": 0.51696,
+          "ece": 0.02354,
+          "macro_roc_auc": 0.6564
         }
       },
       "catboost": {

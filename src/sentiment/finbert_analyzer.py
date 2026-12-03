@@ -7,12 +7,35 @@ sentiment formatting `[TARGET: SYMBOL (Company Name)] <entity context>`.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MODEL_NAME = "ProsusAI/finbert"
+LOCAL_FINETUNED_DIR = Path(__file__).resolve().parent.parent.parent / "models" / "finbert_psx_best"
 LABELS = ["positive", "negative", "neutral"]
+
+
+def resolve_default_finbert_model() -> str:
+    """Prefers the locally fine-tuned PSX FinBERT checkpoint when available."""
+    if (LOCAL_FINETUNED_DIR / "config.json").exists():
+        return str(LOCAL_FINETUNED_DIR)
+    return MODEL_NAME
+
+
+def _load_saved_temperature(model_path: str) -> float:
+    cal_file = Path(model_path) / "calibration_report.json"
+    if cal_file.exists():
+        try:
+            data = json.loads(cal_file.read_text(encoding="utf-8"))
+            temp = float(data.get("selected_temperature", 1.0))
+            if 0.05 <= temp <= 20.0:
+                return temp
+        except Exception:
+            pass
+    return 1.0
 
 
 def format_target_sentiment_input(
@@ -37,15 +60,17 @@ class FinBERTAnalyzer:
 
     def __init__(
         self,
-        model_name_or_path: str = MODEL_NAME,
+        model_name_or_path: Optional[str] = None,
         device: Optional[str] = None,
-        temperature: float = 1.0,
+        temperature: Optional[float] = None,
     ) -> None:
-        self.model_name = model_name_or_path
+        resolved_path = model_name_or_path or resolve_default_finbert_model()
+        self.model_name = resolved_path
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.temperature = max(0.05, float(temperature))
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
-        self.model = AutoModelForSequenceClassification.from_pretrained(model_name_or_path).to(self.device)
+        resolved_temp = _load_saved_temperature(resolved_path) if temperature is None else float(temperature)
+        self.temperature = max(0.05, resolved_temp)
+        self.tokenizer = AutoTokenizer.from_pretrained(resolved_path)
+        self.model = AutoModelForSequenceClassification.from_pretrained(resolved_path).to(self.device)
         self.model.eval()
         self._id2label = self._resolve_label_order()
 

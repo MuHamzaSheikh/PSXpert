@@ -102,8 +102,10 @@ def main() -> None:
     tracked_files = [
         Path("data/cleaned/financial_news_v2.csv"),
         Path("data/annotations/psx_sentiment_annotation_batch.csv"),
+        Path("data/annotations/psx_sentiment_annotation_batch_labeled.csv"),
         Path("data/annotations/overlap_200_for_iaa.csv"),
         Path("reports/data_quality/news_scraping_audit.json"),
+        Path("reports/model_evaluation/finbert_psx_best_evaluation.json"),
         Path("reports/model_evaluation/comprehensive_benchmark_v2.json"),
         Path("artifacts/v2_benchmarks/best_excess_5d_model.joblib"),
     ]

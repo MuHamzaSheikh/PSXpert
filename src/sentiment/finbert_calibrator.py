@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import minimize_scalar
 from sklearn.metrics import log_loss
 from sklearn.model_selection import GroupKFold
 
@@ -40,12 +40,12 @@ def compute_multiclass_brier(probs: np.ndarray, y_true: np.ndarray, n_classes: i
 
 
 def _fit_temperature_on_logits(logits: np.ndarray, y_true: np.ndarray) -> float:
-    def obj(t_arr: np.ndarray) -> float:
-        probs = np.clip(_softmax(logits, float(t_arr[0])), 1e-7, 1.0 - 1e-7)
+    def obj(temp: float) -> float:
+        probs = np.clip(_softmax(logits, float(temp)), 1e-7, 1.0 - 1e-7)
         return float(log_loss(y_true, probs, labels=list(range(logits.shape[1]))))
 
-    res = minimize(obj, x0=np.array([1.0]), bounds=[(0.1, 10.0)], method="L-BFGS-B")
-    return round(float(res.x[0]), 4)
+    res = minimize_scalar(obj, bounds=(0.1, 10.0), method="bounded")
+    return round(float(res.x), 4)
 
 
 def fit_event_grouped_calibrator(
