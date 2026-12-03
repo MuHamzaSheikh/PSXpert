@@ -1,0 +1,17 @@
+{
+  "regenerated_at_utc": "2026-12-03T10:57:32.761356+00:00",
+  "python_executable": "C:\\Users\\malik\\Downloads\\FYP\\PSXPERT\\.venv\\Scripts\\python.exe",
+  "finbert_model": "models/finbert_psx_best",
+  "artifact_checksums_sha256": {
+    "data\\cleaned\\financial_news_v2.csv": "5363c7b605d61f58e6349a09bd54f4f08b618e99fb88e59043bacc4cfddece66",
+    "data\\annotations\\psx_sentiment_annotation_batch.csv": "acca042e8a3c128df0a75ea1833edeb521b52c395f6a85452cae62cfa5149d2c",
+    "data\\annotations\\psx_sentiment_annotation_batch_labeled.csv": "ee1010479b7dfbbd49712da1bd831b1b53da1d4f18214d29c64ecd55e1940818",
+    "data\\annotations\\overlap_200_for_iaa.csv": "ee404276ef53d4c8fd1fbb45278ce92504fd02b6f216e15e653990bae7da0603",
+    "reports\\data_quality\\news_scraping_audit.json": "82cace959fcb3aa2d1b7f1d61154a73903588ad58ab34a9e3a114ecaae0115bb",
+    "reports\\model_evaluation\\finbert_psx_best_evaluation.json": "1fba923212e58126a5088af5de877a9445770502d37e8a72f6f93d63e961be41",
+    "reports\\model_evaluation\\comprehensive_benchmark_v2.json": "e595d2cd2a94e7c662f7b44b5ce768084d833dfd5c7a37d6a9467b0665848528",
+    "artifacts\\v2_benchmarks\\best_excess_5d_model.joblib": "ded766e2067713d1ed7d65b706271e97424ca8110db8558c21716b52d8100aa3",
+    "models\\finbert_psx_best\\calibration_report.json": "3974f1cc81125b9c7d996aa5f5576e5e0336e081f2863d0ea53634d38010c6fd",
+    "models\\finbert_psx_best\\training_report.json": "c12acedf796b012b3ec995d60bf41372294e8697ef529dcd9a64a454d71afb8c"
+  }
+}

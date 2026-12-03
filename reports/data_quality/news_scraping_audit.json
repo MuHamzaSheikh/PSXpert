@@ -1,0 +1,61 @@
+{
+  "raw_historical_urls_available": 26620,
+  "historical_refetched_success": 30,
+  "live_feed_audit": {
+    "collected_by_publisher": {
+      "Dawn Business": 25,
+      "Business Recorder": 25,
+      "Business Recorder Markets": 25,
+      "Profit Pakistan Today": 0,
+      "Mettis Global": 0,
+      "Express Tribune Business": 25,
+      "The News Business": 25
+    },
+    "pre_filter_count": 125,
+    "post_financial_filter_count": 125,
+    "filtered_out_non_financial": 0,
+    "dedup_stats": {
+      "input": 125,
+      "kept": 116,
+      "url_dups": 9,
+      "semantic_dups": 0
+    },
+    "http_stats": {
+      "requests": 145,
+      "success": 128,
+      "retries": 13,
+      "failures": 4
+    },
+    "pct_real_headline": 100.0,
+    "pct_full_body": 98.28
+  },
+  "psx_announcements_loaded": 0,
+  "combined_pre_filter": 146,
+  "post_financial_filter": 79,
+  "non_financial_filtered_out": 67,
+  "dedup_stats": {
+    "input": 79,
+    "kept": 79,
+    "url_dups": 0,
+    "semantic_dups": 0
+  },
+  "final_corpus_rows": 79,
+  "pct_real_headlines": 100.0,
+  "pct_full_body": 98.73,
+  "timestamp_precision_counts": {
+    "exact_datetime": 79
+  },
+  "publisher_counts": {
+    "Business Recorder": 33,
+    "Dawn Business": 18,
+    "Express Tribune Business": 14,
+    "Business Recorder Markets": 13,
+    "The News Business": 1
+  },
+  "http_stats": {
+    "requests": 184,
+    "success": 158,
+    "retries": 22,
+    "failures": 4
+  }
+}
