@@ -38,6 +38,7 @@ interface TradingViewChartProps {
   activeIndicators?: ActiveIndicator[];
   onRemoveIndicator?: (id: string) => void;
   timeframe?: string;
+  timeframeOptions?: string[];
   onTimeframeChange?: (tf: string) => void;
 }
 
@@ -51,6 +52,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
   activeIndicators = [],
   onRemoveIndicator,
   timeframe = 'ALL',
+  timeframeOptions = ['1D', '5D', '1M', '3M', '6M', '1Y', 'ALL'],
   onTimeframeChange,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -75,10 +77,12 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
     const countMap: Record<string, number> = {
       '1D': 1,
       '5D': 5,
+      '1W': 5,
       '1M': 22,
       '3M': 66,
       '6M': 130,
       '1Y': 252,
+      '5Y': 1260,
     };
     const count = countMap[effectiveTimeframe] || candles.length;
     return candles.slice(-count);
@@ -425,8 +429,8 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
       {/* Top Chart Toolbar with Timeframe Controls & Active Indicator Badges */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         {/* Timeframe selector */}
-        <div className="psx-tab-track text-xs">
-          {['1D', '5D', '1M', '3M', '6M', '1Y', 'ALL'].map(tf => (
+        <div className="psx-tab-track text-xs flex-wrap">
+          {timeframeOptions.map(tf => (
             <button
               key={tf}
               onClick={() => handleTfClick(tf)}
@@ -444,6 +448,7 @@ export const TradingViewChart: React.FC<TradingViewChartProps> = ({
         {/* OHLCV Live HUD Bar */}
         {hoveredCandle && (
           <div className="flex items-center gap-3 text-[11px] font-mono text-fg-muted overflow-x-auto">
+            <span className="text-fg-subtle">{hoveredCandle.time}</span>
             <span>O: <strong className="text-fg">{hoveredCandle.open?.toFixed(2)}</strong></span>
             <span>H: <strong className="text-bull">{hoveredCandle.high?.toFixed(2)}</strong></span>
             <span>L: <strong className="text-bear">{hoveredCandle.low?.toFixed(2)}</strong></span>

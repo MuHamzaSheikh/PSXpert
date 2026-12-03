@@ -10,6 +10,7 @@ import {
   HybridForecastResponse,
   AIScreenerResponse,
   GroundedChatResponse,
+  MarketOverviewPayload,
 } from '@/types';
 import {
   MOCK_MARKET_SUMMARY,
@@ -40,6 +41,33 @@ export const api = {
   // 1. Market Summary (KSE-100, Market Breadth, Gainers/Losers, Sentiment Summary)
   async getMarketSummary(): Promise<{ data: MarketSummary; isMock: boolean }> {
     return safeFetch<MarketSummary>('/api/market-summary', MOCK_MARKET_SUMMARY);
+  },
+
+  // 1b. Centralized Market Overview & Daily Briefing (Shared by Dashboard & Market Overview)
+  async getMarketOverview(refresh: boolean = false): Promise<{ data: MarketOverviewPayload; isMock: boolean }> {
+    const emptyFallback: MarketOverviewPayload = {
+      data_timestamp: null,
+      data_status: 'Backend Offline / Unavailable',
+      indices: [
+        { index_symbol: 'KSE100', name: 'KSE-100 Index', available: false, unavailable_reason: 'Backend API unavailable.' },
+        { index_symbol: 'KSE30', name: 'KSE-30 Index', available: false, unavailable_reason: 'Backend API unavailable.' },
+        { index_symbol: 'KSEALL', name: 'All Share Index', available: false, unavailable_reason: 'Backend API unavailable.' },
+      ],
+      breadth: { advances: 0, declines: 0, unchanged: 0, total: 0, advance_decline_ratio: null, advances_pct: 0, declines_pct: 0, unchanged_pct: 0 },
+      trading_activity: { total_volume: 0, total_turnover_pkr: 0, active_stocks: 0, index_volume_history: [] },
+      sectors: [],
+      top_gainers: [],
+      top_losers: [],
+      most_active_volume: [],
+      most_active_turnover: [],
+      historical_analytics: { available: false, total_sessions: 0, returns: {} },
+      sentiment: { score: 50, classification: 'NEUTRAL', methodology: 'Unavailable while API is offline.', components: [] },
+      ai_daily_briefing: { as_of_date: 'Unavailable', data_source: 'Offline', sections: [] },
+      ai_market_intelligence: { as_of_date: 'Unavailable', headline: 'Backend market data unavailable.', observations: [] },
+      announcements: { available: false, count: 0, items: [] },
+      corporate_events: { available: false, count: 0, items: [], unavailable_reason: 'Backend API unavailable.' },
+    };
+    return safeFetch<MarketOverviewPayload>(`/api/market-overview${refresh ? '?refresh=true' : ''}`, emptyFallback);
   },
 
   // 2. Listed Stocks directory with prices & sectors

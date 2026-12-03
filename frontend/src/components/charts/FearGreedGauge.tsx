@@ -7,6 +7,9 @@ import { THEME_COLOR_FALLBACKS } from '@/theme/tokens';
 interface FearGreedGaugeProps {
   score?: number; // 0 to 100
   history?: { label: string; score: number }[];
+  explanation?: string;
+  updatedLabel?: string;
+  compact?: boolean;
   className?: string;
 }
 
@@ -41,6 +44,9 @@ export const FearGreedGauge: React.FC<FearGreedGaugeProps> = ({
     { label: '1 Month Ago', score: 61.1 },
     { label: '1 Year Ago', score: 29.7 },
   ],
+  explanation = 'Computed from Market Breadth, Momentum, Volatility & Sector Participation',
+  updatedLabel = 'Updated EOD',
+  compact = false,
   className,
 }) => {
   const safeScore = clamp(score, 0, 100);
@@ -64,7 +70,7 @@ export const FearGreedGauge: React.FC<FearGreedGaugeProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5 @lg:gap-6 items-center min-w-0">
+      <div className={cn('grid grid-cols-1 gap-5 items-center min-w-0', !compact && '@lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @lg:gap-6')}>
         {/* Left: semicircle gauge */}
         <div className="flex flex-col items-center min-w-0">
           <svg
@@ -133,33 +139,35 @@ export const FearGreedGauge: React.FC<FearGreedGaugeProps> = ({
         </div>
 
         {/* Right: historical comparison */}
-        <div className="min-w-0 border-t @lg:border-t-0 @lg:border-l border-border pt-3 @lg:pt-0 @lg:pl-5">
-          <div className="text-xs font-medium text-fg-subtle mb-1.5">Historical Comparison</div>
-          <div className="divide-y divide-border/40">
-            {history.map(item => {
-              let itemColor = 'text-amber-500';
-              if (item.score < 45) itemColor = 'text-rose-500';
-              else if (item.score > 55) itemColor = 'text-emerald-500';
+        {!compact && (
+          <div className="min-w-0 border-t @lg:border-t-0 @lg:border-l border-border pt-3 @lg:pt-0 @lg:pl-5">
+            <div className="text-xs font-medium text-fg-subtle mb-1.5">Historical Comparison</div>
+            <div className="divide-y divide-border/40">
+              {history.map(item => {
+                let itemColor = 'text-amber-500';
+                if (item.score < 45) itemColor = 'text-rose-500';
+                else if (item.score > 55) itemColor = 'text-emerald-500';
 
-              return (
-                <div key={item.label} className="flex items-center justify-between gap-3 text-xs py-1.5">
-                  <span className="text-fg-muted whitespace-nowrap">{item.label}</span>
-                  <div className="flex items-baseline gap-2 shrink-0">
-                    <span className={cn('font-mono font-bold tabular-nums', itemColor)}>{item.score.toFixed(1)}</span>
-                    <span className="text-[10px] text-fg-subtle w-10 text-right">
-                      {item.score < 45 ? 'Fear' : item.score > 55 ? 'Greed' : 'Neutral'}
-                    </span>
+                return (
+                  <div key={item.label} className="flex items-center justify-between gap-3 text-xs py-1.5">
+                    <span className="text-fg-muted whitespace-nowrap">{item.label}</span>
+                    <div className="flex items-baseline gap-2 shrink-0">
+                      <span className={cn('font-mono font-bold tabular-nums', itemColor)}>{item.score.toFixed(1)}</span>
+                      <span className="text-[10px] text-fg-subtle w-10 text-right">
+                        {item.score < 45 ? 'Fear' : item.score > 55 ? 'Greed' : 'Neutral'}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-fg-subtle">
-        <span className="min-w-0">Computed from Market Breadth, Volatility &amp; FinBERT sentiment</span>
-        <span className="font-mono whitespace-nowrap">Updated EOD</span>
+        <span className="min-w-0">{explanation}</span>
+        <span className="font-mono whitespace-nowrap">{updatedLabel}</span>
       </div>
     </Card>
   );

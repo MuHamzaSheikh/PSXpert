@@ -1,380 +1,394 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/common/Card';
-import { DemoBadge } from '@/components/common/DemoBadge';
-import { TradingViewChart } from '@/components/charts/TradingViewChart';
+import { Badge } from '@/components/common/Badge';
+import { Button } from '@/components/common/Button';
 import { FearGreedGauge } from '@/components/charts/FearGreedGauge';
-import { MarketBreadthBar } from '@/components/charts/MarketBreadthBar';
-import { MarketMoversTable } from '@/components/dashboard/MarketMoversTable';
-import { CommoditiesForexCard } from '@/components/dashboard/CommoditiesForexCard';
 import { AnnouncementsCard } from '@/components/dashboard/AnnouncementsCard';
 import { NewsSentimentCard } from '@/components/dashboard/NewsSentimentCard';
 import { api } from '@/api/client';
-import { MarketSummary, Company, OHLCVResponse, NewsArticle } from '@/types';
-import { MOCK_INDICES } from '@/api/mockData';
+import { useAuth } from '@/context/AuthContext';
+import { MarketOverviewPayload, NewsArticle } from '@/types';
 import {
-  TrendingUp,
-  ArrowUpRight,
   ArrowDownRight,
-  SlidersHorizontal,
-  Briefcase,
-  Bot,
-  Sparkles,
+  ArrowRight,
+  ArrowUpRight,
+  CalendarClock,
   RefreshCw,
-  Calendar,
-  Layers,
-  ArrowUp,
-  ArrowDown,
+  Sparkles,
+  TrendingUp,
 } from 'lucide-react';
+
+function getPsxSessionStatus(): { isOpen: boolean; label: string } {
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Karachi',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+
+    const weekday = parts.find(p => p.type === 'weekday')?.value || '';
+    const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+    const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+    const totalMinutes = hour * 60 + minute;
+    const isWeekday = !['Sat', 'Sun'].includes(weekday);
+    const isOpen = isWeekday && totalMinutes >= 9 * 60 + 30 && totalMinutes <= 15 * 60 + 30;
+    return { isOpen, label: isOpen ? 'Market Open' : 'Market Closed' };
+  } catch {
+    return { isOpen: false, label: 'Market Closed' };
+  }
+}
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const [summary, setSummary] = useState<MarketSummary | null>(null);
-  const [stocks, setStocks] = useState<Company[]>([]);
-  const [ohlcv, setOhlcv] = useState<OHLCVResponse | null>(null);
+  const [overview, setOverview] = useState<MarketOverviewPayload | null>(null);
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isMockData, setIsMockData] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadDashboard = async (forceRefresh = false) => {
+    if (forceRefresh) setRefreshing(true);
+    else setLoading(true);
+
+    try {
+      const [ovRes, newsRes] = await Promise.all([
+        api.getMarketOverview(forceRefresh),
+        api.getLatestSentiment('ALL', 'ALL', 8),
+      ]);
+      setOverview(ovRes.data);
+      setNews(newsRes.data);
+    } catch (err) {
+      console.error('Error loading dashboard briefing:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
-    async function loadDashboard() {
-      setLoading(true);
-      try {
-        const [sumRes, stockRes, ohlcvRes, newsRes] = await Promise.all([
-          api.getMarketSummary(),
-          api.getStocks(undefined, undefined, 600),
-          api.getOHLCV('KSE100', 180),
-          api.getLatestSentiment('ALL', 'ALL', 10),
-        ]);
-
-        setSummary(sumRes.data);
-        setStocks(stockRes.data);
-        setOhlcv(ohlcvRes.data);
-        setNews(newsRes.data);
-        setIsMockData(sumRes.isMock);
-      } catch (err) {
-        console.error('Error loading dashboard data:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadDashboard();
+    loadDashboard(false);
   }, []);
 
   const handleRefresh = async () => {
-    setIsRefreshing(true);
+    setRefreshing(true);
     await api.refreshNews();
-    const [sumRes, stockRes, newsRes] = await Promise.all([
-      api.getMarketSummary(),
-      api.getStocks(),
-      api.getLatestSentiment(),
-    ]);
-    setSummary(sumRes.data);
-    setStocks(stockRes.data);
-    setNews(newsRes.data);
-    setIsRefreshing(false);
+    await loadDashboard(true);
   };
 
-  const kseClose = summary?.close || 176294.33;
-  const kseChange = summary?.point_change || -1203.41;
-  const ksePct = summary?.pct_change || -0.68;
-  const isKseUp = kseChange >= 0;
+  const firstName = user?.name?.split(' ')[0] || 'Investor';
+  const sessionStatus = getPsxSessionStatus();
+  const kse100 = overview?.indices.find(i => i.index_symbol === 'KSE100');
+  const kseClose = kse100?.close ?? 0;
+  const ksePt = kse100?.point_change ?? 0;
+  const ksePct = kse100?.pct_change ?? 0;
+  const isKseUp = ksePt >= 0;
 
-  // Day Range calculation
-  const dayLow = summary?.low || 176053.64;
-  const dayHigh = summary?.high || 177719.05;
-  const dayProgress = Math.min(100, Math.max(0, ((kseClose - dayLow) / (dayHigh - dayLow || 1)) * 100));
-
-  // 52-Week Range calculation
-  const low52 = summary?.low_52w || 144119.44;
-  const high52 = summary?.high_52w || 191022.73;
-  const range52Progress = Math.min(100, Math.max(0, ((kseClose - low52) / (high52 - low52 || 1)) * 100));
+  const topGainer = overview?.top_gainers?.[0];
+  const topLoser = overview?.top_losers?.[0];
+  const mostActive = overview?.most_active_volume?.[0];
+  const topSector = overview?.sectors?.[0];
+  const bottomSector = overview?.sectors?.[overview.sectors.length - 1];
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-
-      {/* 1. Header Title & Quick Action Strip */}
+      {/* Greeting & Daily Briefing Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-divider pb-4">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
-              Pakistan Stock Exchange (PSX) Today
+              Welcome back, {firstName}
             </h1>
-            {isMockData && <DemoBadge label="Demo Feed" />}
+            <Badge variant={sessionStatus.isOpen ? 'bull' : 'subtle'} size="sm">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  sessionStatus.isOpen ? 'bg-bull animate-pulse' : 'bg-[var(--color-neutral-state)]'
+                }`}
+              />
+              {sessionStatus.label}
+            </Badge>
           </div>
           <p className="text-xs sm:text-sm text-fg-muted mt-1">
-            Live KSE-100 index performance, market breadth, corporate disclosures, and FinBERT AI sentiment.
+            Daily PSX market intelligence, corporate disclosures, economic news, and AI-grounded briefing.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-auto">
-          <button
+        <div className="flex items-center gap-2.5">
+          <Button
+            variant="glass"
+            size="sm"
             onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="psx-btn-pill-glass flex items-center gap-1.5 px-3 py-2 text-xs font-semibold shadow-sm"
-            title="Refresh latest prices and news"
+            isLoading={refreshing}
+            className="gap-1.5"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-primary' : ''}`} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/screener')}
-            className="psx-btn psx-btn-primary rounded-full flex items-center gap-1.5 px-4 py-2 text-xs"
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Refresh Briefing</span>
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => navigate('/market-overview')}
+            className="gap-1.5"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Open Screener</span>
-          </button>
+            <span>Market Overview</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
         </div>
       </div>
 
-      {/* 2. Top 6 Major Market Indices in Frosted Glass Cards with Sparklines */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {MOCK_INDICES.map(idx => {
-          const isUp = idx.pct >= 0;
-          return (
-            <Card
-              key={idx.symbol}
-              onClick={() => navigate('/analysis/KSE100')}
-              className="psx-card-interactive p-3.5 flex flex-col justify-between space-y-2 h-full group"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono font-bold text-xs text-fg tracking-tight">
-                  {idx.symbol}
-                </span>
-                <span
-                  className={`psx-badge text-[10px] font-mono font-bold px-2 py-0.5 ${
-                    isUp ? 'psx-badge-bull' : 'psx-badge-bear'
-                  }`}
-                >
-                  {isUp ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />}
-                  <span>{isUp ? '+' : ''}{idx.pct.toFixed(2)}%</span>
-                </span>
+      {/* Top Row: A. Market Status & Index Snapshot | B. Market Sentiment | F. Market Highlights */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* A. Compact Market Status & KSE-100 Snapshot */}
+        <Card elevated className="lg:col-span-4 p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between border-b border-divider pb-3">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-primary" />
+              <span className="font-semibold text-sm text-fg">PSX Market Status</span>
+            </div>
+            <Badge variant={sessionStatus.isOpen ? 'bull' : 'neutral'} size="sm">
+              {sessionStatus.label}
+            </Badge>
+          </div>
+
+          {loading && !overview ? (
+            <div className="h-24 psx-loading-pulse rounded-xl bg-bg-elevated/40" />
+          ) : kse100?.available ? (
+            <div className="space-y-3">
+              <div className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
+                KSE-100 Benchmark Index
               </div>
-
-              {/* Price and SVG Sparkline */}
-              <div className="flex items-center justify-between gap-1">
-                <div className="text-sm sm:text-base font-mono font-extrabold text-fg tracking-tight">
-                  {idx.current.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-
-                {/* Delicate Sparkline SVG */}
-                <div className="w-12 h-5 flex-shrink-0">
-                  <svg className="w-full h-full overflow-visible" viewBox="0 0 50 20">
-                    <path
-                      d={isUp
-                        ? 'M 0 16 Q 12 14, 20 8 T 35 10 T 50 3'
-                        : 'M 0 4 Q 12 6, 20 12 T 35 9 T 50 17'
-                      }
-                      fill="none"
-                      stroke={isUp ? 'var(--color-bullish)' : 'var(--color-bearish)'}
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </div>
+              <div className="text-3xl font-black font-mono tabular-nums text-fg">
+                {kseClose.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </div>
-
-              <div className="flex items-center justify-between text-[10px] font-mono pt-0.5 border-t border-divider">
-                <span className={`font-semibold ${isUp ? 'text-bull' : 'text-bear'}`}>
-                  {isUp ? '▲ +' : '▼ '}{idx.change.toFixed(2)}
-                </span>
-                <span className="text-fg-muted">
-                  Vol: {idx.volume}
-                </span>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* 3. Hero Section: KSE-100 Chart & Key Statistics */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-        {/* Left: KSE-100 Benchmark Index Interactive Glass Card */}
-        <Card className="lg:col-span-8 p-0 flex flex-col justify-between overflow-hidden">
-
-          {/* Elegant Top Fluid Wave Ribbon Header */}
-          <div className="px-5 pt-4 pb-3 bg-gradient-to-r from-deep-jade/15 via-royal-plum/10 to-transparent border-b border-divider">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                {/* Circular Indicator Icon */}
-                <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm"
-                  style={{ background: 'linear-gradient(to bottom right, var(--psx-deep-jade), var(--psx-deep-jade-forest))' }}
-                >
-                  <span>.ii</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-bold text-base text-fg">
-                    KSE-100 Benchmark Index
-                  </h2>
-                  <span className="psx-badge psx-badge-plum text-[10px] font-bold px-2.5 py-0.5">
-                    Primary Market Indicator
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={isKseUp ? 'bull' : 'bear'} size="md">
+                  {isKseUp ? (
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  ) : (
+                    <ArrowDownRight className="w-3.5 h-3.5" />
+                  )}
+                  <span className="font-mono tabular-nums">
+                    {isKseUp ? '+' : ''}
+                    {ksePt.toFixed(2)} ({isKseUp ? '+' : ''}
+                    {ksePct.toFixed(2)}%)
                   </span>
-                </div>
-              </div>
-
-              <div className="text-right text-xs text-fg-muted flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Session: {summary?.trading_date || '2026-11-18'}</span>
-                </div>
-                <span>•</span>
-                <span className="text-bull font-semibold">
-                  DPS Official Feeds
-                </span>
+                </Badge>
               </div>
             </div>
-
-            {/* Price & Change Pill */}
-            <div className="flex items-baseline gap-3 mt-2">
-              <span className="text-2xl sm:text-3xl font-extrabold font-mono text-fg tracking-tight">
-                {kseClose.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-              <span
-                className={`psx-badge font-mono text-xs font-bold px-3 py-1 ${
-                  isKseUp ? 'psx-badge-bull' : 'psx-badge-bear'
-                }`}
-              >
-                {isKseUp ? <ArrowUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />}
-                <span>{isKseUp ? '+' : ''}{kseChange.toFixed(2)} ({isKseUp ? '+' : ''}{ksePct.toFixed(2)}%)</span>
-              </span>
+          ) : (
+            <div className="text-xs text-fg-muted">
+              {kse100?.unavailable_reason || 'KSE-100 snapshot unavailable.'}
             </div>
-          </div>
+          )}
 
-          {/* Interactive Lightweight TradingView Chart */}
-          <div className="p-4 flex-1 min-h-[410px] w-full">
-            {ohlcv ? (
-              <TradingViewChart
-                candles={ohlcv.candles}
-                patterns={ohlcv.patterns}
-                symbol="KSE100"
-                height={410}
-                showVolume
-                showEMAs
-              />
-            ) : (
-              <div className="h-full flex items-center justify-center text-fg-muted">
-                Loading KSE-100 candlestick telemetry...
-              </div>
-            )}
+          <div className="pt-3 border-t border-divider flex items-center justify-between text-[11px] text-fg-subtle">
+            <span>Last Updated</span>
+            <span className="font-mono">{overview?.data_timestamp || 'Unavailable'}</span>
           </div>
         </Card>
 
-        {/* Right: KSE-100 Index Stats Sidebar */}
-        <Card className="lg:col-span-4 p-5 flex flex-col justify-between space-y-4 relative overflow-hidden">
+        {/* B. Compact PSX Market Sentiment Gauge */}
+        <div className="lg:col-span-4 flex">
+          <FearGreedGauge
+            compact
+            score={overview?.sentiment.score ?? 50}
+            explanation={
+              overview?.sentiment.methodology ||
+              'Composite of Market Breadth, Momentum, Volatility & Sector Participation'
+            }
+            updatedLabel={`As of ${overview?.data_timestamp || 'EOD'}`}
+            className="w-full justify-between"
+          />
+        </div>
 
-          {/* Subtle Upward Arrow Background Watermark */}
-          <div className="absolute top-3 right-3 text-deep-jade/10 pointer-events-none">
-            <ArrowUpRight className="w-20 h-20 stroke-[1.2]" />
-          </div>
-
-          {/* Header */}
-          <div className="flex items-center gap-3 border-b border-divider pb-3">
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white shadow-sm flex-shrink-0"
-              style={{ background: 'linear-gradient(to bottom right, var(--psx-deep-jade), var(--psx-deep-jade-forest))' }}
+        {/* F. Compact Market Highlights */}
+        <Card className="lg:col-span-4 p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between border-b border-divider pb-3">
+            <span className="font-semibold text-sm text-fg">Market Highlights</span>
+            <button
+              onClick={() => navigate('/market-overview')}
+              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <span className="font-bold text-sm">.ii</span>
-            </div>
-            <div>
-              <h3 className="font-bold text-sm text-fg">
-                KSE-100 Index Stats
-              </h3>
-              <div className="text-xs text-fg-muted">
-                Summary of trading session metrics
-              </div>
-            </div>
+              <span>Full Rankings</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {/* Key Metrics List */}
-          <div className="space-y-3.5 text-xs">
-            <div className="flex items-center justify-between py-1.5 border-b border-divider">
-              <span className="text-fg-muted">Trading Volume</span>
-              <span className="font-mono font-bold text-fg">
-                173.65 Million shares
-              </span>
-            </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => topGainer && navigate(`/analysis/${topGainer.symbol}`)}
+              className="psx-metric-tile p-3 text-left hover:border-primary/50 transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-bold uppercase text-fg-subtle">Top Gainer</div>
+              <div className="text-sm font-black font-mono text-fg mt-0.5">
+                {topGainer?.symbol || '—'}
+              </div>
+              <div className="text-xs font-mono font-bold text-bull tabular-nums">
+                {topGainer ? `+${topGainer.pct_change.toFixed(2)}%` : 'N/A'}
+              </div>
+            </button>
 
-            <div className="flex items-center justify-between py-1.5 border-b border-divider">
-              <span className="text-fg-muted">Traded Value</span>
-              <span className="font-mono font-bold text-fg">
-                PKR 13.77 Billion
-              </span>
-            </div>
+            <button
+              onClick={() => topLoser && navigate(`/analysis/${topLoser.symbol}`)}
+              className="psx-metric-tile p-3 text-left hover:border-primary/50 transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-bold uppercase text-fg-subtle">Top Loser</div>
+              <div className="text-sm font-black font-mono text-fg mt-0.5">
+                {topLoser?.symbol || '—'}
+              </div>
+              <div className="text-xs font-mono font-bold text-bear tabular-nums">
+                {topLoser ? `${topLoser.pct_change.toFixed(2)}%` : 'N/A'}
+              </div>
+            </button>
 
-            <div className="flex items-center justify-between py-1.5 border-b border-divider">
-              <span className="text-fg-muted">Previous Close</span>
-              <span className="font-mono font-bold text-fg">
-                {(kseClose - kseChange).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
+            <button
+              onClick={() => mostActive && navigate(`/analysis/${mostActive.symbol}`)}
+              className="psx-metric-tile p-3 text-left hover:border-primary/50 transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-bold uppercase text-fg-subtle">Most Active</div>
+              <div className="text-sm font-black font-mono text-fg mt-0.5">
+                {mostActive?.symbol || '—'}
+              </div>
+              <div className="text-[11px] font-mono text-fg-muted tabular-nums">
+                {mostActive ? `${(mostActive.volume / 1e6).toFixed(1)}M sh` : 'N/A'}
+              </div>
+            </button>
 
-            {/* Day Range Progress Bar */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span className="font-medium text-fg">Day Range</span>
+            <button
+              onClick={() => navigate('/market-overview')}
+              className="psx-metric-tile p-3 text-left hover:border-primary/50 transition-colors cursor-pointer"
+            >
+              <div className="text-[10px] font-bold uppercase text-fg-subtle">Sector Leader</div>
+              <div className="text-xs font-bold text-fg truncate mt-0.5">
+                {topSector?.sector || '—'}
               </div>
-              <div className="w-full h-2 rounded-full bg-bg-subtle overflow-hidden border border-divider relative">
-                <div
-                  style={{ width: `${dayProgress}%`, background: 'linear-gradient(to right, var(--psx-deep-jade), var(--psx-deep-jade-light))' }}
-                  className="h-full rounded-full transition-all duration-300"
-                />
+              <div className="text-xs font-mono font-bold text-bull tabular-nums">
+                {topSector ? `${topSector.avg_pct_change >= 0 ? '+' : ''}${topSector.avg_pct_change.toFixed(2)}%` : 'N/A'}
               </div>
-              <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
-                <span>Low: {dayLow.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-                <span>High: {dayHigh.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-              </div>
-            </div>
-
-            {/* 52-Week Range Progress Bar */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-xs text-fg-muted">
-                <span className="font-medium text-fg">52-Week Range</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-bg-subtle overflow-hidden border border-divider relative">
-                <div
-                  style={{ width: `${range52Progress}%`, background: 'linear-gradient(to right, var(--psx-royal-plum), #8E6DA3)' }}
-                  className="h-full rounded-full transition-all duration-300"
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] font-mono text-fg-muted">
-                <span>52W Low: {low52.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-                <span>52W High: {high52.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-              </div>
-            </div>
+            </button>
           </div>
 
-          {/* Bottom Wave Ribbon Decoration */}
-          <div className="h-6 w-full rounded-xl bg-gradient-to-r from-deep-jade/10 via-royal-plum/10 to-burnished-copper/10 border border-divider" />
+          {bottomSector && (
+            <div className="pt-2 border-t border-divider flex items-center justify-between text-[11px] text-fg-muted">
+              <span>Weakest Sector: <strong className="text-fg">{bottomSector.sector}</strong></span>
+              <span className="font-mono font-bold text-bear tabular-nums">
+                {bottomSector.avg_pct_change.toFixed(2)}%
+              </span>
+            </div>
+          )}
         </Card>
-      </div>
+      </section>
 
-      {/* 4. Secondary Sections: Sentiment, Movers, Announcements, Forex */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: News Sentiment & FinBERT Impact */}
-        <div className="lg:col-span-6">
+      {/* Middle Row: C. Latest Company Announcements | D. Latest Financial News */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-6 min-w-0">
+          <AnnouncementsCard />
+        </div>
+        <div className="lg:col-span-6 min-w-0">
           <NewsSentimentCard news={news} />
         </div>
+      </section>
 
-        {/* Right: Market Movers Table (Gainers, Losers, Volume Leaders) */}
-        <div className="lg:col-span-6">
-          <MarketMoversTable stocks={stocks} />
+      {/* E. AI Daily Market Briefing */}
+      <Card elevated className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-3">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm"
+              style={{ background: 'var(--gradient-secondary)' }}
+            >
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-bold text-base text-fg">AI Daily Market Briefing</h2>
+              <p className="text-[11px] text-fg-muted">
+                Source: {overview?.ai_daily_briefing.data_source || 'PSXpert Market Database'} • As of{' '}
+                {overview?.ai_daily_briefing.as_of_date || overview?.data_timestamp || 'N/A'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/market-overview')}
+            >
+              View Full Analytics
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/analysis')}
+              className="gap-1.5"
+            >
+              <span>Open AI Analysis</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
         </div>
-      </div>
 
-      {/* 5. Tertiary Row: Announcements, Commodities, Market Breadth */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <AnnouncementsCard />
-        <CommoditiesForexCard />
-        <Card className="p-5 flex flex-col justify-between space-y-4 min-w-0">
-          <MarketBreadthBar />
-          <FearGreedGauge score={62} />
-        </Card>
-      </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          {(overview?.ai_daily_briefing.sections || []).map(sec => (
+            <div key={sec.id} className="psx-subtile p-3.5 space-y-1.5">
+              <div className="text-xs font-bold text-primary">{sec.title}</div>
+              <p className="text-xs text-fg-muted leading-relaxed">{sec.summary}</p>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Bottom Row: G. Upcoming Corporate Events */}
+      <Card className="p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-3">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="w-4 h-4 text-primary" />
+            <h2 className="font-bold text-sm text-fg">Upcoming Corporate Events</h2>
+          </div>
+          <button
+            onClick={() => navigate('/insights#announcements')}
+            className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            <span>Explore Disclosures</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {overview?.corporate_events.available && overview.corporate_events.items.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {overview.corporate_events.items.slice(0, 6).map(ev => (
+              <button
+                key={ev.id}
+                onClick={() => navigate(`/analysis/${ev.symbol}`)}
+                className="psx-metric-tile p-3.5 text-left hover:border-primary/50 transition-colors cursor-pointer space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-xs text-primary">{ev.symbol}</span>
+                  <span className="text-[11px] font-mono text-fg-subtle">{ev.date}</span>
+                </div>
+                <div className="text-xs font-semibold text-fg">{ev.title}</div>
+                {ev.fiscal_period && (
+                  <div className="text-[11px] text-fg-muted">{ev.fiscal_period}</div>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="psx-subtile p-4 text-xs text-fg-muted">
+            {overview?.corporate_events.unavailable_reason ||
+              'No verified upcoming board meetings, financial results, or dividend events are currently stored in the local database.'}
+          </div>
+        )}
+      </Card>
     </div>
   );
 };
+
+export default DashboardPage;

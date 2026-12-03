@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   TrendingUp,
+  BarChart3,
   Search,
   SlidersHorizontal,
   LineChart,
@@ -73,14 +74,15 @@ export const Navbar: React.FC = () => {
 
   const primaryLinks: NavItem[] = [
     { name: 'Dashboard', path: '/dashboard', icon: TrendingUp },
+    { name: 'Market Overview', path: '/market-overview', icon: BarChart3 },
     { name: 'AI Screener', path: '/screener', icon: SlidersHorizontal },
-    { name: 'AI Analysis', path: '/analysis', icon: LineChart },
     { name: 'Portfolio', path: '/portfolio', icon: Briefcase },
+    { name: 'Watchlist', path: '/watchlist', icon: Star },
+    { name: 'AI Analysis', path: '/analysis', icon: LineChart },
   ];
 
   const secondaryLinks: NavItem[] = [
     { name: 'Research', path: '/insights', icon: FileText },
-    { name: 'Watchlist', path: '/watchlist', icon: Star },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 
@@ -148,7 +150,7 @@ export const Navbar: React.FC = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  className={`psx-nav-pill relative ${showGreenActive
+                  className={`psx-nav-pill relative whitespace-nowrap ${showGreenActive
                       ? 'psx-nav-pill-active from-[#2F7D68] text-white'
                       : isDashboardActive
                         ? 'text-fg font-semibold bg-[var(--color-surface-hover)]'
